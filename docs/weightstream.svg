@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="274" viewBox="0 0 1120 274" role="img" aria-labelledby="title desc">
+  <title id="title">WeightStream</title>
+  <desc id="desc">BF16 weights travel from storage through a compressed RAM cache into a GPU ring.</desc>
+  <defs>
+    <linearGradient id="bg" x2="1" y2=".5"><stop stop-color="#0b1120"/><stop offset="1" stop-color="#112b39"/></linearGradient>
+    <linearGradient id="trace"><stop stop-color="#7d95ff"/><stop offset="1" stop-color="#53f0c1"/></linearGradient>
+    <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#7397a7" opacity=".22"/></pattern>
+  </defs>
+  <rect width="1120" height="274" rx="18" fill="url(#bg)"/>
+  <rect x="528" y="12" width="565" height="250" fill="url(#grid)"/>
+  <g font-family="Segoe UI,Arial,sans-serif">
+    <text x="54" y="70" font-family="monospace" font-size="15" letter-spacing="3.6" fill="#7ef4ca">BF16  /  LORA TRAINING</text>
+    <text x="50" y="147" font-weight="700" font-size="66" letter-spacing="-2.5" fill="#f3f6ff">Weight<tspan fill="#70eed1">Stream</tspan></text>
+    <text x="55" y="199" font-size="22" fill="#afc7dc">Lossless streaming for FLUX.2 Klein</text>
+  </g>
+  <g transform="translate(592 65)" fill="none" stroke-width="2">
+    <path d="M56 20 C130 20 112 49 186 49 H259 C310 49 308 20 371 20 M56 49 H371 M56 78 C130 78 112 49 186 49 H259 C310 49 308 78 371 78" stroke="url(#trace)"/>
+    <g fill="#1e2c52" stroke="#90a6ff"><rect y="6" width="56" height="26" rx="5"/><rect y="36" width="56" height="26" rx="5"/><rect y="66" width="56" height="26" rx="5"/></g>
+    <g fill="#123545" stroke="#5ed5e4"><rect x="176" y="19" width="87" height="60" rx="8"/><path d="M194 34v30m13-30v30m13-30v30m13-30v30m13-30v30"/></g>
+    <g fill="#103a3d" stroke="#70eed1"><rect x="368" y="3" width="75" height="92" rx="10"/><rect x="380" y="15" width="51" height="27" rx="4"/><rect x="380" y="54" width="51" height="27" rx="4"/></g>
+    <g font-family="monospace" font-size="15" fill="#c6d8ec" stroke="none" text-anchor="middle" letter-spacing="2"><text x="28" y="133">SSD</text><text x="220" y="133">RAM</text><text x="406" y="133">GPU</text></g>
+  </g>
+</svg>

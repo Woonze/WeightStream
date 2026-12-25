@@ -1,0 +1,20 @@
+# Copy this file to local.toml. Paths are relative to the recipe.
+model = "D:/models/flux2-klein-base-9b.safetensors"
+vae = "D:/models/ae.safetensors"
+dataset = "local.dataset.toml"
+# Choose a NEW directory for every calibration.
+work_dir = "runs/experiment-01"
+
+gpu = 0
+steps = 2000
+save_every = 200
+learning_rate = 0.0001
+seed = 42
+disk_cache = true
+# "legacy" reproduces the prototype target list. "reordered" isolates placement.
+cache_policy = "adaptive"
+# PyTorch native allocator. Use "default" for a control without rounding.
+allocator = "round16"
+# One image dataset, batch size 1. Timed steps must cover all resolutions.
+# Use "natural" to preserve the original sampler during calibration as well.
+probe_sampling = "coverage"

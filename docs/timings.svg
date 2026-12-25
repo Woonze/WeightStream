@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="398" viewBox="0 0 960 398" role="img">
+<title>Seconds per step for two streaming prototypes on an RTX 4060</title>
+<rect width="960" height="398" rx="14" fill="#101c2e"/>
+<g font-family="Segoe UI,Arial,sans-serif" fill="#cfddec" font-size="16">
+<text x="36" y="42" font-size="22" font-weight="bold">Wall time per step</text>
+<text x="924" y="41" text-anchor="end">RTX 4060   /   8 GiB   /   lower is better</text>
+<path d="M80 330h850" stroke="#304058"/><text x="64" y="335" text-anchor="end">0s</text>
+<path d="M80 270h850" stroke="#304058"/><text x="64" y="275" text-anchor="end">15s</text>
+<path d="M80 210h850" stroke="#304058"/><text x="64" y="215" text-anchor="end">30s</text>
+<path d="M80 150h850" stroke="#304058"/><text x="64" y="155" text-anchor="end">45s</text>
+<path d="M80 90h850" stroke="#304058"/><text x="64" y="95" text-anchor="end">60s</text>
+<text x="86.0" y="363" text-anchor="middle">2</text>
+<text x="162.2" y="363" text-anchor="middle">3</text>
+<text x="238.4" y="363" text-anchor="middle">4</text>
+<text x="314.5" y="363" text-anchor="middle">5</text>
+<text x="390.7" y="363" text-anchor="middle">6</text>
+<text x="466.9" y="363" text-anchor="middle">7</text>
+<text x="543.1" y="363" text-anchor="middle">8</text>
+<text x="619.3" y="363" text-anchor="middle">9</text>
+<text x="695.5" y="363" text-anchor="middle">10</text>
+<text x="771.6" y="363" text-anchor="middle">11</text>
+<text x="847.8" y="363" text-anchor="middle">12</text>
+<text x="924.0" y="363" text-anchor="middle">13</text>
+<text x="22" y="363">Step</text>
+<text x="86" y="72" fill="#a4a8ff">Earlier stream  /  41.37s mean</text>
+<polyline points="86.0,169.2 162.2,169.2 238.4,171.8 314.5,172.3 390.7,170.2 466.9,173.2 543.1,172.4 619.3,172.0 695.5,101.6 771.6,168.2 847.8,167.1 924.0,166.9" stroke="#a4a8ff" stroke-width="3" fill="none"/>
+<circle cx="86.0" cy="169.2" r="4.3" fill="#a4a8ff"><title>Step 2 · 40.199s</title></circle>
+<circle cx="162.2" cy="169.2" r="4.3" fill="#a4a8ff"><title>Step 3 · 40.196s</title></circle>
+<circle cx="238.4" cy="171.8" r="4.3" fill="#a4a8ff"><title>Step 4 · 39.557s</title></circle>
+<circle cx="314.5" cy="172.3" r="4.3" fill="#a4a8ff"><title>Step 5 · 39.431s</title></circle>
+<circle cx="390.7" cy="170.2" r="4.3" fill="#a4a8ff"><title>Step 6 · 39.962s</title></circle>
+<circle cx="466.9" cy="173.2" r="4.3" fill="#a4a8ff"><title>Step 7 · 39.198s</title></circle>
+<circle cx="543.1" cy="172.4" r="4.3" fill="#a4a8ff"><title>Step 8 · 39.404s</title></circle>
+<circle cx="619.3" cy="172.0" r="4.3" fill="#a4a8ff"><title>Step 9 · 39.511s</title></circle>
+<circle cx="695.5" cy="101.6" r="4.3" fill="#a4a8ff"><title>Step 10 · 57.092s</title></circle>
+<circle cx="771.6" cy="168.2" r="4.3" fill="#a4a8ff"><title>Step 11 · 40.448s</title></circle>
+<circle cx="847.8" cy="167.1" r="4.3" fill="#a4a8ff"><title>Step 12 · 40.714s</title></circle>
+<circle cx="924.0" cy="166.9" r="4.3" fill="#a4a8ff"><title>Step 13 · 40.769s</title></circle>
+<text x="403" y="72" fill="#56edc1">Packed stream  /  27.33s mean</text>
+<polyline points="86.0,228.3 162.2,227.9 238.4,230.7 314.5,229.6 390.7,230.1 466.9,230.6 543.1,230.2 619.3,230.7 695.5,120.3 771.6,230.0 847.8,229.7 924.0,230.1" stroke="#56edc1" stroke-width="3" fill="none"/>
+<circle cx="86.0" cy="228.3" r="4.3" fill="#56edc1"><title>Step 2 · 25.421s</title></circle>
+<circle cx="162.2" cy="227.9" r="4.3" fill="#56edc1"><title>Step 3 · 25.519s</title></circle>
+<circle cx="238.4" cy="230.7" r="4.3" fill="#56edc1"><title>Step 4 · 24.814s</title></circle>
+<circle cx="314.5" cy="229.6" r="4.3" fill="#56edc1"><title>Step 5 · 25.103s</title></circle>
+<circle cx="390.7" cy="230.1" r="4.3" fill="#56edc1"><title>Step 6 · 24.967s</title></circle>
+<circle cx="466.9" cy="230.6" r="4.3" fill="#56edc1"><title>Step 7 · 24.852s</title></circle>
+<circle cx="543.1" cy="230.2" r="4.3" fill="#56edc1"><title>Step 8 · 24.958s</title></circle>
+<circle cx="619.3" cy="230.7" r="4.3" fill="#56edc1"><title>Step 9 · 24.832s</title></circle>
+<circle cx="695.5" cy="120.3" r="4.3" fill="#56edc1"><title>Step 10 · 52.437s</title></circle>
+<circle cx="771.6" cy="230.0" r="4.3" fill="#56edc1"><title>Step 11 · 25.005s</title></circle>
+<circle cx="847.8" cy="229.7" r="4.3" fill="#56edc1"><title>Step 12 · 25.067s</title></circle>
+<circle cx="924.0" cy="230.1" r="4.3" fill="#56edc1"><title>Step 13 · 24.969s</title></circle>
+</g></svg>

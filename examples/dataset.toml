@@ -1,0 +1,11 @@
+# Use absolute paths in Musubi's dataset file.
+[general]
+resolution = [1024, 1024]
+batch_size = 1
+enable_bucket = true
+bucket_no_upscale = true
+caption_extension = ".txt"
+
+[[datasets]]
+image_directory = "D:/dataset/images"
+cache_directory = "D:/dataset/cache"

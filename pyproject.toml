@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "weightstream-klein"
+version = "0.1.0"
+description = "Lossless BF16 block streaming and hardware calibration for FLUX.2 Klein LoRA training"
+requires-python = ">=3.11"
+readme = "README.md"
+license = "MIT"
+authors = [{name = "WeightStream contributors"}]
+classifiers = ["Programming Language :: Python :: 3"]
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/Woonze/WeightStream"
+Documentation = "https://github.com/Woonze/WeightStream/blob/main/docs/setup.md"
+Issues = "https://github.com/Woonze/WeightStream/issues"
+
+[project.scripts]
+weightstream = "weightstream.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+weightstream = ["native/*.c", "replay.json"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
