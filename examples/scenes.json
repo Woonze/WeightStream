@@ -1,0 +1,17 @@
+[
+  {
+    "name": "portrait",
+    "seed": 16821,
+    "prompt": "SUBJECT, an adult in a knit sweater by a café window, close-up facing the camera, soft light, slight smile, candid phone photo."
+  },
+  {
+    "name": "street",
+    "seed": 50217,
+    "prompt": "SUBJECT, full length phone photo of an adult on a sloping street, light sweater and dark leggings, white sneakers fully visible, sunlight through the trees."
+  },
+  {
+    "name": "evening",
+    "seed": 73409,
+    "prompt": "SUBJECT, adult with a high ponytail, turning to smile at the camera, denim jacket, takeaway cup, blue hour outside a diner, phone flash."
+  }
+]

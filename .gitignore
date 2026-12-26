@@ -31,6 +31,9 @@ __pycache__/
 !benchmarks/intervals.csv
 !benchmarks/shape_trace.csv
 !benchmarks/cuda.csv
+!benchmarks/training_2000.csv
+!benchmarks/panel_outputs.csv
+!benchmarks/panel_timing.csv
 report.json
 comparison.json
 selection.json

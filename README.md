@@ -13,6 +13,8 @@
 
 # WeightStream
 
+**[2,000-step run and four-checkpoint comparison](docs/panel.md)** · The full training run averaged **23.50 s/step** across 1,999 timed intervals on an 8 GiB RTX 4060. Explore the complete trace, paired generation protocol and CPU tests with `python benchmarks/analyze_run.py`.
+
 WeightStream trains rank-32 LoRAs for FLUX.2 [klein] Base 9B on Windows with one NVIDIA GPU. It extends [Musubi Tuner](https://github.com/kohya-ss/musubi-tuner) with a file-backed weight loader, lossless BF16 compression and hardware-aware calibration. Frequently reused blocks stay compressed in RAM. The loader reads the remaining blocks ahead of time from a local SSD.
 
 **24.36 seconds per step on an 8 GiB RTX 4060.** In [short CUDA trials](docs/gpu-study.md) the adaptive disk cache and PyTorch allocator rounding together reduced weighted step time from 34.80 to 24.36 seconds. Both are enabled by default in v0.1.0. The allocator accounted for most of the change. The combined run measured two steps per resolution. Performance depends on hardware, data and available memory.
