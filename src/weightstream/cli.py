@@ -25,6 +25,10 @@ def parser():
     sub = cli.add_subparsers(dest="action", required=True)
     sub.add_parser("demo", help="Replay historical timings without a model or GPU")
     sub.add_parser("selftest", help="Compile both codecs locally and verify round trips")
+    pack = sub.add_parser("pack-inference", help="Create a full lossless Klein inference cache")
+    pack.add_argument("model", type=Path)
+    pack.add_argument("dest", type=Path)
+    pack.add_argument("--reserve-gib", type=int, default=10)
     for action, help_text in [
         ("doctor", "Read a hardware snapshot without initializing CUDA"),
         ("plan", "List feasible candidates without running them"),
@@ -130,6 +134,11 @@ def summary(trials, best, steps):
 
 
 def run(opts):
+    if opts.action == "pack-inference":
+        from .inference import build_cache
+
+        build_cache(opts.model, opts.dest, opts.reserve_gib)
+        return 0
     if opts.action in ("doctor", "plan"):
         return survey(opts)
     if opts.action == "demo":

@@ -13,6 +13,7 @@ from musubi_tuner.modules import custom_offloading_utils as off
 
 from .codec import UNIT, library
 from .coverage import select_offload
+from .inference import forward_order, host_ranks
 from .locality import host_blocks
 from .storage import header, read_index, spans
 from .winread import ALIGN, CHUNK, MB, Reader
@@ -133,14 +134,16 @@ class Ahead(Queue):
             self.workers.submit(self.fetch, span.offset + k + i, buf[i : min(size, i + part)])
             for i in range(0, size, part)
         ]
-        self.pending[span.offset + k] = (buf, jobs)
+        # Aligned spans may share a sector. A short tail and the next full
+        # head can have the same file offset but own distinct buffers/futures.
+        self.pending[span.offset, k] = (buf, jobs)
         self.submit_s += perf_counter() - start
 
     def chunks(self, src):
         if src.cache is not None:
             yield from super().chunks(src)
             return
-        if src.offset not in self.pending:
+        if (src.offset, 0) not in self.pending:
             if self.pending:
                 self.resets += 1
             for _, jobs in self.pending.values():
@@ -150,7 +153,7 @@ class Ahead(Queue):
             for j, buf in enumerate(self.windows):
                 self.schedule(src, j * CHUNK, buf)
         for k in range(0, src.length, CHUNK):
-            buf, jobs = self.pending.pop(src.offset + k)
+            buf, jobs = self.pending.pop((src.offset, k))
             start = perf_counter()
             for job in jobs:
                 job.result()
@@ -177,6 +180,7 @@ class Span:
 
 class FileStream(off.LoRAStreamOffloader):
     host_wait_s = 0.0
+    inference_only = False
 
     def _load(self, rank, slot, ctx="fwd"):
         if self.S:
@@ -187,6 +191,8 @@ class FileStream(off.LoRAStreamOffloader):
                 if ctx == "fwd"
                 else list(range(rank - 1, -1, -1)) + list(range(self.B, self.S))
             )
+            if self.inference_only and ctx == "fwd":
+                order = forward_order(rank, self.S)
             span = self.cpu_flat[self.stream_idx[rank]]
             span.next = next(
                 (v for v in (self.cpu_flat[self.stream_idx[j]] for j in order) if v.cache is None),
@@ -237,6 +243,16 @@ class FileStream(off.LoRAStreamOffloader):
     def prepare_block_devices_before_forward(self, blocks):
         if not self.cpu_master:
             self.copier = PackedAhead(self.device, self.file.path, self.profile, self.folder)
+            if self.inference_only:
+                layout = spans(self.file.path)
+                packed = {
+                    idx for idx in self.stream_idx
+                    if str(layout[self.block_type, idx][0]) in self.copier.packed
+                }
+                capacity = getattr(self.profile, self.block_type)
+                hot = host_ranks(self.stream_idx, capacity, packed)
+            else:
+                hot = host_blocks(self.profile, self.block_type)
             for i, b in enumerate(blocks):
                 if not self.is_stream[i]:
                     b.to(self.device)
@@ -279,7 +295,7 @@ class FileStream(off.LoRAStreamOffloader):
                 self._bind(i, weights)
                 self.cpu_master[i] = weights
                 self.cpu_flat[i] = span
-                if self.rank[i] in host_blocks(self.profile, self.block_type):
+                if self.rank[i] in hot:
                     self.copier.cache_in_ram(span)
             print(
                 "DISK STREAM",
@@ -397,12 +413,12 @@ class PackedAhead(Ahead):
             self.workers.submit(self.decode, part, buf[i * UNIT : min(size, (i + 1) * UNIT)])
             for i, part in enumerate(parts)
         ]
-        self.pending[span.offset + k] = (buf, jobs)
+        self.pending[span.offset, k] = (buf, jobs)
         self.submit_s += perf_counter() - start
 
 
-def install(profile, model, folder):
-    """Use only inside a dedicated training subprocess. No source on disk is patched."""
+def install(profile, model, folder, *, inference_resident=None):
+    """Use only inside a dedicated training or inference subprocess."""
     for cls, method in (
         (off.LoRAStreamOffloader, "_load"),
         (off._StagedCopier, "submit"),
@@ -448,17 +464,21 @@ def install(profile, model, folder):
         require((kind, n) in (("double", 8), ("single", 24)))
         keep = profile.double if kind == "double" else profile.single
         require(0 <= keep <= n - 2 * profile.ring and profile.ring == config.ring_size)
+        inference = inference_resident is not None
+        fixed = inference_resident if inference and kind == "single" else 0
+        require(0 <= fixed <= 3 and keep <= n - fixed)
         obj = FileStream(
             kind,
             blocks,
             n,
-            n,
-            True,
+            n - fixed,
+            not inference,
             config.device,
             ring_size=profile.ring,
             use_pinned_memory=False,
         )
         obj.file = source
+        obj.inference_only = inference
         obj.profile = profile
         obj.large_forwards = 0
         obj.folder = folder

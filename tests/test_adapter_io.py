@@ -96,7 +96,7 @@ class ScheduledReads(unittest.TestCase):
                 with ThreadPoolExecutor(2) as pool:
                     q.workers = pool
                     q.schedule(SimpleNamespace(offset=0, length=len(raw)), 0, dest)
-                    _, jobs = q.pending[0]
+                    _, jobs = q.pending[0, 0]
                     for task in jobs:
                         task.result()
                 self.assertEqual(len(jobs), 2)
@@ -112,3 +112,41 @@ class ScheduledReads(unittest.TestCase):
     def test_crc(self):
         with self.assertRaisesRegex(OSError, "CRC"):
             self.exercise("hot", True)
+
+    def test_adjacent_spans_share_last_sector(self):
+        modules = {
+            "torch": SimpleNamespace(),
+            "musubi_tuner.flux_2": SimpleNamespace(flux2_models=None, flux2_utils=None),
+            "musubi_tuner.modules": SimpleNamespace(
+                custom_offloading_utils=SimpleNamespace(
+                    _StagedCopier=object, LoRAStreamOffloader=object
+                )
+            ),
+        }
+        with patch.dict(sys.modules, modules), tempfile.TemporaryDirectory() as tmp:
+            adapter = importlib.import_module("weightstream.adapter")
+            model = Path(tmp) / "raw"
+            chunk = 8192
+            stride = 5 * chunk
+            length = stride + 4096
+            raw = bytes(i % 251 for i in range(stride + length))
+            model.write_bytes(raw)
+            tail = SimpleNamespace(offset=stride, length=length, cache=None, next=None)
+            head = SimpleNamespace(offset=0, length=length, cache=None, next=tail)
+            with patch.object(adapter, "CHUNK", chunk), ThreadPoolExecutor(2) as pool:
+                q = adapter.Ahead.__new__(adapter.Ahead)
+                q.path = model
+                q.workers = pool
+                q.local = threading.local()
+                q.windows = [Host(chunk) for _ in range(4)]
+                q.pending = {}
+                q.source_bytes = q.io_wait_s = q.submit_s = q.resets = 0
+                for span in (head, tail):
+                    actual = b"".join(
+                        c.string_at(view.ptr, n) for _, n, view in q.chunks(span)
+                    )
+                    self.assertEqual(actual, raw[span.offset : span.offset + length])
+                self.assertEqual(q.resets, 0)
+                self.assertEqual(q.source_bytes, length * 2)
+                self.assertFalse(q.pending)
+                self.assertEqual(len({id(buf) for buf in q.windows}), 4)

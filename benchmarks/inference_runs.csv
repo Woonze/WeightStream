@@ -1,0 +1,5 @@
+trial,start_ram_mib,double_host,single_host,single_resident,denoise_s,wall_s,max_latent_delta,identical_png
+baseline,7157,2,12,2,1043.666,1193.113,0,1
+queue,8077,2,12,2,936.016,993.948,0,1
+full,9487,2,12,2,699.734,768.702,0,1
+adaptive,8975,3,16,3,584.014,664.583,0,1

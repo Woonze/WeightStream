@@ -1,5 +1,7 @@
 # Run WeightStream
 
+For generation, see [single-checkpoint inference](inference.md#run-one-checkpoint). Training signatures include the package version. Resume paused work with the original package, environment and recipe. Start a fresh calibration in a new folder for 0.2.0.
+
 [Overview](../README.md) · [Calibration rules](architecture.md) · [Benchmark protocol](research.md)
 
 ## 1. Prepare an environment

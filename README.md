@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <strong>Windows x64 · NVIDIA CUDA · FLUX.2 [klein] Base 9B · v0.1.0</strong><br>
+  <strong>Windows x64 · NVIDIA CUDA · FLUX.2 [klein] Base 9B · v0.2.0</strong><br>
   <a href="README.ru.md">По-русски</a> ·
   <a href="docs/setup.md">Installation</a> ·
   <a href="docs/architecture.md">Architecture</a> ·
@@ -12,6 +12,14 @@
 </p>
 
 # WeightStream
+
+**[New in 0.2.0 · BF16 inference](docs/inference.md)** · A single 50-step render went from **19m53s to 11m05s** in four sequential configurations on one 8 GiB RTX 4060. All four PNGs matched the reference byte for byte. The full cache took 3m21s to build once and used 11.47 GiB of SSD space. These runs reused prompt embeddings. Training results are reported separately below.
+
+[![50-step inference results](docs/inference.svg)](docs/inference.md)
+
+[Run with your own LoRA](docs/inference.md#run-one-checkpoint) · [Other workloads and limitations](docs/workloads.md) · [Release notes](docs/release.md)
+
+**Upgrading from 0.1.0** · Keep the original environment for a paused training job. Calibration signatures include the version. Use a fresh directory for new training calibrations.
 
 **[2,000-step run and four-checkpoint comparison](docs/panel.md)** · The full training run averaged **23.50 s/step** across 1,999 timed intervals on an 8 GiB RTX 4060. Explore the complete trace, paired generation protocol and CPU tests with `python benchmarks/analyze_run.py`.
 
@@ -79,10 +87,11 @@ Training starts from step zero. The selected profile changes data movement and a
 
 ## Scope
 
-| Component | Support in v0.1.0 |
+| Component | Support in v0.2.0 |
 | --- | --- |
 | Offline replay | Standard library, Python 3.11+ |
 | Native codec tests | Little-endian x86-64, local C compiler |
+| Inference | Forward prefetch, automatic placement and optional full cache. The source checkout includes a single-checkpoint and panel harness. |
 | Training | Windows x64, one NVIDIA GPU with native BF16, local SSD |
 | Model | Native single-file BF16 FLUX.2 [klein] Base 9B, 8 double and 24 single blocks |
 | Integration | Musubi Tuner 0.3.6 source snapshot, private offloader hooks |

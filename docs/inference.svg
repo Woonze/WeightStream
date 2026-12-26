@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="416" viewBox="0 0 1040 416" role="img" aria-labelledby="title description">
+<title id="title">Time for one 50-step BF16 render</title>
+<desc id="description">Four sequential RTX 4060 trials, 1193 to 665 seconds. Each PNG matched the reference byte for byte.</desc>
+<rect width="1040" height="416" fill="#101d2a" rx="18"/>
+<g fill="#f3f8fa" font-family="Segoe UI,Arial,sans-serif">
+<text x="34" y="46" font-size="26" font-weight="bold">50 steps, one reference image</text>
+<text x="34" y="77" fill="#bed2df" font-size="17">RTX 4060 8 GiB   /   896 × 1120   /   Euler   /   BF16   /   cached prompt</text>
+<g font-size="14" fill="#a2c6d9" letter-spacing="1">
+<text x="34" y="117">CONFIGURATION</text><text x="267" y="117">WALL TIME</text>
+<text x="823" y="117">STEP¹</text><text x="919" y="117">RESETS</text></g>
+<text x="34" y="157" font-size="19">Original queue</text>
+<rect x="267" y="135" width="444.0" height="28" rx="5" fill="#849fb8"/>
+<text x="725.0" y="156" font-size="18" font-weight="bold">19:53</text>
+<text x="823" y="156" font-size="18">19.95s</text>
+<text x="946" y="156" font-size="18">400</text>
+<text x="34" y="209" font-size="19">Fixed queue</text>
+<rect x="267" y="187" width="369.9" height="28" rx="5" fill="#86b7d7"/>
+<text x="650.9" y="208" font-size="18" font-weight="bold">16:34</text>
+<text x="823" y="208" font-size="18">17.78s</text>
+<text x="946" y="208" font-size="18">0</text>
+<text x="34" y="261" font-size="19">+ Full block cache</text>
+<rect x="267" y="239" width="286.1" height="28" rx="5" fill="#7ed3cc"/>
+<text x="567.1" y="260" font-size="18" font-weight="bold">12:49</text>
+<text x="823" y="260" font-size="18">13.01s</text>
+<text x="946" y="260" font-size="18">0</text>
+<text x="34" y="313" font-size="19">+ Auto placement</text>
+<rect x="267" y="291" width="247.3" height="28" rx="5" fill="#60e8bb"/>
+<text x="528.3" y="312" font-size="18" font-weight="bold">11:05</text>
+<text x="823" y="312" font-size="18">10.62s</text>
+<text x="946" y="312" font-size="18">0</text>
+<text x="34" y="366" font-size="16" fill="#bed2df">¹ Median of steps 2–50. Wall time includes startup, the GPU audit and decode.</text>
+<text x="34" y="391" font-size="16" fill="#bed2df">One run per configuration. Cache construction excluded. All four PNGs matched exactly.</text>
+</g></svg>

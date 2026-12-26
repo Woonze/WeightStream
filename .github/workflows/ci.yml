@@ -40,8 +40,12 @@ jobs:
       - run: python benchmarks/analyze_shapes.py
       - run: python benchmarks/analyze_cuda.py
       - run: python benchmarks/analyze_run.py
+      - run: python benchmarks/analyze_inference.py
+      - run: weightstream pack-inference --help
+      - run: python benchmarks/compare_klein.py --out unused render --help
       - run: python benchmarks/compare_klein.py --help
       - run: python benchmarks/replay_cache.py
       - run: python benchmarks/plot.py
       - run: python benchmarks/plot_shapes.py
-      - run: git diff --exit-code -- docs/timings.svg docs/shapes.svg
+      - run: python benchmarks/plot_inference.py
+      - run: git diff --exit-code -- docs/timings.svg docs/shapes.svg docs/inference.svg

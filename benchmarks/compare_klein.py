@@ -8,7 +8,7 @@ from pathlib import Path
 
 from panel import GUIDANCE as CFG
 from panel import SIZE, N, routes, validate_cases
-from panel import STEPS as steps
+from panel import STEPS
 
 W, H = SIZE
 
@@ -40,12 +40,12 @@ def encode(root, cases, qwen):
         encoder.model = CudaInputs(encoder.model)
         texts = [""] + [c["prompt"] for c in cases]
         y = encoder(texts).cpu().contiguous()
-        assert list(y.shape) == [4, 512, 12288] and torch.isfinite(y).all()
+        assert list(y.shape) == [len(texts), 512, 12288] and torch.isfinite(y).all()
         save_file({"ctx": y}, root / "text.safetensors", metadata={"prompts": json.dumps(texts)})
 
 
-def render(root, cases, base, folder, units):
-    """Reuse each streamed block across all 24 branches, one sequence per forward."""
+def render(root, cases, base, folder, units, *, cache, checkpoint, strength, gpu_cap):
+    """Reuse each streamed block across every CFG branch, one sequence per forward."""
     import psutil
     import torch
     from musubi_tuner.flux_2 import flux2_models as models
@@ -55,7 +55,9 @@ def render(root, cases, base, folder, units):
     from safetensors.torch import load_file, save_file
 
     from weightstream.adapter import install
-    from weightstream.planner import Profile
+    from weightstream.inference import placement
+
+    steps = (checkpoint,) if checkpoint is not None else STEPS
 
     torch.set_grad_enabled(False)
     dev = torch.device("cuda:0")
@@ -80,11 +82,16 @@ def render(root, cases, base, folder, units):
     ts = fu.get_schedule(N, x.shape[1], None)
     print("init", x.shape, ctx.shape, txtids.shape, ts[:2], ts[-2:])
     mem = psutil.virtual_memory().available // 1048576
-    units = max(0, min(22, (mem - 2600) // 340)) if units is None else units
-    double = min(2, units // 4)
-    profile = Profile("balanced", 2, double, units - double * 2, 16, 4, True)
-    print("available MiB", mem, profile)
-    audit = install(profile, base.resolve(), folder if (folder / "blocks.json").exists() else None)
+    profile, resident = placement(
+        mem, torch.cuda.mem_get_info()[0] // 1048576, len(steps) * len(cases),
+        units=units, gpu_cap=gpu_cap,
+    )
+    if cache is None:
+        cache = folder if (folder / "blocks.json").is_file() else None
+    elif not all((cache / f).is_file() for f in ("blocks.bin", "blocks.json")):
+        raise FileNotFoundError("Expected blocks.bin and blocks.json in --cache")
+    print("available MiB", mem, profile, "fixed single blocks", resident)
+    audit = install(profile, base.resolve(), cache, inference_resident=resident)
     info = fu.FLUX2_MODEL_INFO["klein-base-9b"]
     model = fu.load_flow_model(dev, info, str(base), "torch", False, torch.device("cpu"), dtype)
     model.requires_grad_(False).eval()
@@ -121,7 +128,8 @@ def render(root, cases, base, folder, units):
         print("loaded", step, torch.cuda.memory_allocated() // 1048576)
     params = models.AttentionParams.create_attention_params(model.attn_mode, model.split_attn)
     advance = build_step(
-        model, layers, weights, xids, ctx, txtids, params, models.timestep_embedding
+        model, layers, weights, xids, ctx, txtids, params, models.timestep_embedding,
+        strength=strength,
     )
     m = len(cases)
     states = [x.clone() for _ in steps]
@@ -152,6 +160,8 @@ def render(root, cases, base, folder, units):
             psutil.virtual_memory().available // 1048576,
             "verified",
             sum(o.verified for o in audit),
+            "cumulative resets",
+            sum(o.copier.resets for o in audit),
         )
     save_file(
         {
@@ -163,8 +173,8 @@ def render(root, cases, base, folder, units):
     print("OK")
 
 
-def build_step(model, layers, weights, xids, ctx, txtids, params, embedding):
-    """Bind the four adapters once. The returned Euler step is single-threaded.
+def build_step(model, layers, weights, xids, ctx, txtids, params, embedding, *, strength=1.0):
+    """Bind adapters once. The returned Euler step is single-threaded.
 
     The base .weight may be rebound on each ring turn, so call the live layer
     and add its low-rank projection. The rank and alpha are both 32.
@@ -173,17 +183,18 @@ def build_step(model, layers, weights, xids, ctx, txtids, params, embedding):
     import torch.nn.functional as F
 
     active = 0
-    calls = [0] * 4
+    adapter_count = len(next(iter(weights.values())))
+    calls = [0] * adapter_count
     for k, layer in layers.items():
 
         def adapted(x, original=layer.forward, pairs=weights[k]):
             a, b = pairs[active]
             calls[active] += 1
-            return original(x).add_(F.linear(F.linear(x, a), b))
+            return original(x).add_(F.linear(F.linear(x, a), b), alpha=strength)
 
         layer.forward = adapted
     m = ctx.shape[0] - 1
-    count = 2 * m * len(steps)
+    count = 2 * m * adapter_count
     pe_x = model.pe_embedder(xids[:1])
     pe_ctx = model.pe_embedder(txtids[:1])
     pe = torch.cat((pe_ctx, pe_x), dim=2)
@@ -192,14 +203,15 @@ def build_step(model, layers, weights, xids, ctx, txtids, params, embedding):
 
     def advance(t, t2, states):
         nonlocal active
-        calls[:] = [0] * len(steps)
+        calls[:] = [0] * adapter_count
         tm = torch.full((1,), t, device=dev, dtype=dtype)
         vec = model.time_in(embedding(tm, 256))
         dim = model.double_stream_modulation_img(vec)
         dtm = model.double_stream_modulation_txt(vec)
         sm, _ = model.single_stream_modulation(vec)
         rows = [
-            (model.img_in(states[a][j : j + 1]), texts[text].clone()) for a, j, text in routes(m)
+            (model.img_in(states[a][j : j + 1]), texts[text].clone())
+            for a, j, text in routes(m, adapter_count)
         ]
         for k, block in enumerate(model.double_blocks):
             o = model.offloader_double
@@ -217,7 +229,7 @@ def build_step(model, layers, weights, xids, ctx, txtids, params, embedding):
                 active = i // (2 * m)
                 rows[i] = block(rows[i], pe, sm, params)
             o.submit_move_blocks_forward(model.single_blocks, k)
-        assert calls == [2 * m * len(layers)] * len(steps), calls
+        assert calls == [2 * m * len(layers)] * adapter_count, calls
         for i in range(0, count, 2):
             u, c = [
                 model.final_layer(rows[branch][:, ctx.size(1) :, :], vec) for branch in (i, i + 1)
@@ -239,7 +251,8 @@ def decode(root, cases, vae_path):
     if any(out.iterdir()):
         raise FileExistsError("Use an empty originals directory")
     latents = load_file(root / "latents.safetensors")
-    assert set(latents) == set(map(str, steps))
+    steps = sorted(map(int, latents))
+    assert tuple(steps) == STEPS or (len(steps) == 1 and steps[0] > 0)
     with torch.no_grad():
         vae = fu.load_ae(str(vae_path), torch.bfloat16, torch.device("cpu"))
         vae = vae.to(device="cuda:0", dtype=torch.bfloat16).eval()
@@ -288,7 +301,11 @@ def main():
         required=True,
         help="WeightStream directory with training/ and optional blocks.json",
     )
-    p.add_argument("--units", type=int, choices=range(23))
+    p.add_argument("--units", type=int, choices=range(26))
+    p.add_argument("--gpu-cap", type=int, choices=range(4), default=3)
+    p.add_argument("--cache", type=Path, help="Separate inference cache directory")
+    p.add_argument("--checkpoint", type=int, help="One exported LoRA step instead of the panel")
+    p.add_argument("--strength", type=float, default=1.0)
     sub.add_parser("decode").add_argument("--vae", type=Path, required=True)
     args = parser.parse_args()
     if not __debug__:
@@ -298,7 +315,7 @@ def main():
     cases = json.loads(
         (args.cases if args.stage == "encode" else manifest).read_text(encoding="utf-8")
     )
-    validate_cases(cases)
+    validate_cases(cases, allow_single=True)
     if args.stage == "encode":
         root.mkdir(parents=True, exist_ok=False)
         manifest.write_text(json.dumps(cases, indent=2), encoding="utf-8")
@@ -306,7 +323,12 @@ def main():
     elif args.stage == "render":
         if (root / "latents.safetensors").exists():
             parser.error("Latents already exist. Use a fresh output directory")
-        render(root, cases, args.base, args.run, args.units)
+        if args.checkpoint is not None and args.checkpoint < 1:
+            parser.error("Choose a positive checkpoint step")
+        if not 0 < args.strength <= 2:
+            parser.error("Expected strength in (0, 2]")
+        render(root, cases, args.base, args.run, args.units, cache=args.cache,
+               checkpoint=args.checkpoint, strength=args.strength, gpu_cap=args.gpu_cap)
     else:
         decode(root, cases, args.vae)
 

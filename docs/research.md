@@ -1,5 +1,7 @@
 # What made the training step faster?
 
+For the newer generation experiments see [inference traces](inference.md) and [additional workloads](workloads.md). The [2,000-update study](panel.md) covers the longer training run.
+
 [Overview](../README.md) · [Raw step times](../benchmarks/steps.csv) · [Read counters](../benchmarks/io.csv) · [Loss trace](../benchmarks/loss.csv)
 
 The question was practical. Could one Windows desktop train a 9B LoRA while keeping the frozen DiT in BF16 and the image buckets at 1024? The first eight steps put a 2,000-step run over ten days by linear extrapolation. The useful clue was how much data the process repeatedly read.

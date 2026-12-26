@@ -1,5 +1,7 @@
 # From a file offset to a CUDA tensor
 
+The [inference path](inference.md#placement-and-safeguards) shares the file reader, alignment checks and native codecs. Its forward-only schedule can keep immutable single blocks on the GPU. Each pending request is keyed by the aligned span start and the offset within that span, so a shared 4 KiB sector cannot merge two requests from different spans.
+
 [Pause & Resume](pause.md) separates the CPU launcher from the CUDA worker. The launcher retains ownership of a work directory until the child exits. A new process reconstructs the stream from the same model and profile, then restores training state and the data cursor. Compressed blocks and device pointers stay outside the snapshot.
 
 [Overview](../README.md) · [Setup](setup.md) · [Research](research.md)

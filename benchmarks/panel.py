@@ -15,9 +15,10 @@ ROW_FIELDS = ["scene", "seed", "step", "width", "height", "rgb_sd", "order"]
 TIMING_FIELDS = ["iteration", "seconds", "peak_allocated_mib", "peak_reserved_mib", "verified"]
 
 
-def validate_cases(cases):
-    if not isinstance(cases, list) or len(cases) != len(SCENES):
-        raise ValueError("Provide three scenes")
+def validate_cases(cases, *, allow_single=False):
+    sizes = (1, len(SCENES)) if allow_single else (len(SCENES),)
+    if not isinstance(cases, list) or len(cases) not in sizes:
+        raise ValueError("Unexpected number of scenes")
     if len({c["prompt"].strip() for c in cases}) != len(cases):
         raise ValueError("Repeated prompt")
     for c in cases:
@@ -30,10 +31,10 @@ def validate_cases(cases):
             raise ValueError(f"Duplicate {key}")
 
 
-def routes(n):
+def routes(n, adapters=len(STEPS)):
     """Checkpoint-major, adjacent unconditional and positive branches per scene."""
     return [
-        (adapter, j, text) for adapter in range(len(STEPS)) for j in range(n) for text in (0, j + 1)
+        (adapter, j, text) for adapter in range(adapters) for j in range(n) for text in (0, j + 1)
     ]
 
 

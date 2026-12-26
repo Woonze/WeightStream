@@ -1,3 +1,26 @@
+# WeightStream 0.2.0
+
+[Run inference](inference.md#run-one-checkpoint) · [Study and traces](inference.md) · [Additional workloads](workloads.md) · [Russian summary](inference.ru.md)
+
+## Inference and disk I/O
+
+- Fixed a collision between aligned read requests at adjacent block boundaries. Both raw and packed paths now retain each buffer with its own futures. The Windows test checks the actual bytes, total requested bytes and queue resets.
+- Added `weightstream pack-inference` to build a complete 32-block lossless BF16 cache with a free-space check, CRC verification and publication into a fresh directory.
+- Added forward-only cyclic prefetch, placement based on free host and device memory, explicit limits and a single-checkpoint option in the source harness. The source checkout can use a separate inference cache or reuse an existing training cache.
+- Included an anonymized 2,000-update training trace, a four-checkpoint comparison and the inference studies since the v0.1.0 tag. The new data include the slower first integration, interrupted high-resolution trial and the differences between a single render and batch throughput.
+
+On one 8 GiB RTX 4060, the corrected queue eliminated 400 resets over 50 steps and reduced denoising time by 10.3% at fixed placement. Across all changes, observed wall time fell from 1,193.113 to 664.583 seconds. All four PNGs matched a shared reference byte for byte. Each configuration ran once with cached text embeddings. Preparing the optional 11.47 GiB cache took 200.508 seconds separately. This was an inference measurement. The training speed figures below come from earlier independent runs.
+
+## Local release checks
+
+The installed 0.2.0 wheel passed all 94 tests on the Windows development machine, including the native file reader, both codecs, the scaled single-adapter CPU fixture, trace replay and pause-state tests. Both codec self-tests passed exact round trips. The published GPU harness then reproduced the private reference PNG using saved embeddings in a separate 50-step check. The new CSV files contain 650 step records across the four configurations, seven other workloads, strength sweep and public runner check. The [study](inference.md) distinguishes wall time from step totals. No private model files, prompt caches or photos are distributed.
+
+## Upgrade
+
+The package version is part of the training recipe signature. Finish or resume existing paused jobs with their original environment. Use a fresh calibration folder for new training jobs. The wheel installs the library and CLI. The source zip also contains the GPU harness, data, tests and figures. Supply your own model, adapter, CUDA environment and pinned Musubi revision. The private ComfyUI wrapper was used for integration testing and is outside this distribution.
+
+---
+
 # WeightStream 0.1.0
 
 First public release for FLUX.2 [klein] Base 9B LoRA training on Windows. WeightStream extends Musubi Tuner with lossless streaming, hardware-aware calibration and a cooperative pause that frees the GPU.

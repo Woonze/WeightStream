@@ -22,7 +22,7 @@ class DispatchTests(unittest.TestCase):
 
         self.reference = build_step
 
-    def execute(self, change_base=False):
+    def execute(self, change_base=False, count=4, strength=1.0, scenes=3):
         left, right = nn.Linear(2, 2, bias=False), nn.Linear(2, 2, bias=False)
         layers = {"d": left, "s": right}
         weights = {}
@@ -30,7 +30,7 @@ class DispatchTests(unittest.TestCase):
             layer.weight = nn.Parameter(n * torch.eye(2), requires_grad=False)
             weights[name] = [
                 (torch.tensor([[float(n), 1.0]]), torch.tensor([[float(a + 1)], [-1.0]]))
-                for a in range(4)
+                for a in range(count)
             ]
         model = SimpleNamespace(
             img_in=nn.Identity(),
@@ -46,23 +46,24 @@ class DispatchTests(unittest.TestCase):
             offloader_single=Mock(),
             final_layer=lambda img, t: img * t,
         )
-        ctx = torch.arange(8, dtype=torch.float).view(4, 1, 2)
-        states = [torch.arange(6, dtype=torch.float).view(3, 1, 2) + a for a in range(4)]
+        ctx = torch.arange(8, dtype=torch.float).view(4, 1, 2)[:scenes + 1]
+        states = [torch.arange(6, dtype=torch.float).view(3, 1, 2)[:scenes] + a for a in range(count)]
         ref = [s.clone() for s in states]
-        step = self.reference(model, layers, weights, ctx[:3], ctx, ctx, None, lambda t, _: t)
+        step = self.reference(model, layers, weights, ctx[:scenes], ctx, ctx, None,
+                              lambda t, _: t, strength=strength)
         for t in (1.0, 0.5):
             if change_base and t == 0.5:
                 left.weight = nn.Parameter(3 * torch.eye(2), requires_grad=False)
             step(t, t - 0.5, states)
             # Independent serial computation. Merge each rank-one update algebraically.
             for a, x in enumerate(ref):
-                for j in range(3):
+                for j in range(scenes):
 
                     def predict(txt):
                         y = x[j] + txt
                         for name, layer in layers.items():
                             down, up = weights[name][a]
-                            y = y @ (layer.weight + up @ down).T
+                            y = y @ (layer.weight + strength * (up @ down)).T
                         return y * t
 
                     u, c = predict(ctx[0]), predict(ctx[j + 1])
@@ -77,3 +78,6 @@ class DispatchTests(unittest.TestCase):
 
     def test_new_ring_weight_visible_after_rebind(self):
         self.execute(change_base=True)
+
+    def test_one_scene_one_scaled_adapter(self):
+        self.execute(count=1, strength=0.5, scenes=1)

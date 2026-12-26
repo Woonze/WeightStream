@@ -34,6 +34,11 @@ __pycache__/
 !benchmarks/training_2000.csv
 !benchmarks/panel_outputs.csv
 !benchmarks/panel_timing.csv
+!benchmarks/inference_runs.csv
+!benchmarks/inference_steps.csv
+!benchmarks/inference_extra.csv
+!benchmarks/strength_timing.csv
+!benchmarks/public_render.csv
 report.json
 comparison.json
 selection.json
