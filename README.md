@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <strong>Windows x64 · NVIDIA CUDA · FLUX.2 [klein] · MiniMax H3 · llama.cpp · v0.4.0</strong><br>
+  <strong>Windows x64 · NVIDIA CUDA · FLUX.2 [klein] · MiniMax H3 · llama.cpp · v0.5.0</strong><br>
   <a href="README.ru.md">По-русски</a> ·
   <a href="docs/setup.md">Installation</a> ·
   <a href="docs/architecture.md">Architecture</a> ·
@@ -12,6 +12,10 @@
 </p>
 
 # WeightStream
+
+**[0.5.0 · Predicting reuse and staging expert reads](docs/forecast.md)** · **7.19 tokens/s** across two repeats of the same pair of long scripts. That is **2.42×** the tuned stock llama.cpp baseline and **1.30×** the previous WeightStream profile on this single RTX 4060. No visible output changed at temperature zero. The measured improvement combines the host policy, memory reclamation and read-ahead.
+
+[Build with --forecast](docs/forecast.md#run-this-profile) · [15 new launches](benchmarks/forecast_runs.json) · [Breakdown](docs/forecast.md#what-contributed) · [Benchmark a local prompt](benchmarks/run_moe.py)
 
 **[0.4.0 · Qwen expert caching](docs/moe.md)** · **2.97 → 5.52 tokens/s** across two long writing jobs on an RTX 4060 8 GiB with 16 GiB RAM and a SATA SSD. The two configurations used the same Q4_K_M weights. Visible output matched byte for byte at temperature zero. The new source adapter for llama.cpp b13735 keeps evicted expert slices in RAM.
 

@@ -1,3 +1,9 @@
+# WeightStream 0.5.0
+
+[Forecast setup and study](forecast.md) · [По-русски](forecast.ru.md) · [New measurements](../benchmarks/forecast_runs.json)
+
+The opt-in `--forecast` adapter ranks evicted weights using recency and decayed frequency. It can start a confirmed read in parallel with evictions and release cold pages in a Windows GGUF mapping. Two completed pairs averaged 7.192 decode tokens/s versus 2.973 on tuned stock and 5.517 in v0.4. The matched visible responses and JSON checks were identical. Read-ahead alone had a much smaller effect. The previous adapter remains the default when building without `--forecast`.
+
 # WeightStream 0.4.0
 
 [Qwen setup and measurements](moe.md) · [По-русски](moe.ru.md) · [Complete ledger](../benchmarks/moe_runs.json)
