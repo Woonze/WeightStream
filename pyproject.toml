@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "weightstream-klein"
-version = "0.2.0"
-description = "Lossless BF16 block streaming for FLUX.2 Klein LoRA training and inference"
+version = "0.3.0"
+description = "BF16 streaming for FLUX.2 Klein and verified AdaLN replay for WanGP MiniMax H3"
 requires-python = ">=3.11"
 readme = "README.md"
 license = "MIT"
@@ -20,6 +20,7 @@ Issues = "https://github.com/Woonze/WeightStream/issues"
 
 [project.scripts]
 weightstream = "weightstream.cli:main"
+weightstream-video = "weightstream.video:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

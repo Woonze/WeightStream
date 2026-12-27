@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <strong>Windows x64 · NVIDIA CUDA · FLUX.2 [klein] Base 9B · v0.2.0</strong><br>
+  <strong>Windows x64 · NVIDIA CUDA · FLUX.2 [klein] Base 9B · MiniMax H3 · v0.3.0</strong><br>
   <a href="README.ru.md">По-русски</a> ·
   <a href="docs/setup.md">Installation</a> ·
   <a href="docs/architecture.md">Architecture</a> ·
@@ -13,13 +13,17 @@
 
 # WeightStream
 
-**[New in 0.2.0 · BF16 inference](docs/inference.md)** · A single 50-step render went from **19m53s to 11m05s** in four sequential configurations on one 8 GiB RTX 4060. All four PNGs matched the reference byte for byte. The full cache took 3m21s to build once and used 11.47 GiB of SSD space. These runs reused prompt embeddings. Training results are reported separately below.
+**[New in 0.3.0 · WanGP video](docs/video.md)** · On one RTX 4060, a 124-frame MiniMax H3 Ref2VA task at 704 × 896 took **21m43s to render and record the cache, then 12m27s to replay**. The decoded RGB and PCM streams matched exactly. A second cache can reuse conditioning for repeated prompts and reference photos. These numbers compare two runs on one PC, including cache creation on the first run.
+
+[Run a video pair](docs/video.md#run-locally) · [16 measured jobs](benchmarks/video_runs.csv) · [Compare your files](benchmarks/verify_video.py) · [Release notes](docs/release.md)
+
+**[0.2.0 · BF16 inference](docs/inference.md)** · A single 50-step render went from **19m53s to 11m05s** in four sequential configurations on one 8 GiB RTX 4060. All four PNGs matched the reference byte for byte. The full cache took 3m21s to build once and used 11.47 GiB of SSD space. These runs reused prompt embeddings. Training results are reported separately below.
 
 [![50-step inference results](docs/inference.svg)](docs/inference.md)
 
 [Run with your own LoRA](docs/inference.md#run-one-checkpoint) · [Other workloads and limitations](docs/workloads.md) · [Release notes](docs/release.md)
 
-**Upgrading from 0.1.0** · Keep the original environment for a paused training job. Calibration signatures include the version. Use a fresh directory for new training calibrations.
+**Upgrading** · Keep the original environment for a paused training job. Calibration signatures include the version. Use a fresh directory for new training calibrations.
 
 **[2,000-step run and four-checkpoint comparison](docs/panel.md)** · The full training run averaged **23.50 s/step** across 1,999 timed intervals on an 8 GiB RTX 4060. Explore the complete trace, paired generation protocol and CPU tests with `python benchmarks/analyze_run.py`.
 

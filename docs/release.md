@@ -1,3 +1,18 @@
+# WeightStream 0.3.0
+
+[Video setup and measurements](video.md) · [Инструкция на русском](video.ru.md)
+
+- Added `weightstream-video` for single-job WanGP MiniMax H3 Ref2VA INT8 ConvRot inference. Records 50 AdaLN outputs per step and verifies all 1,000 inputs on replay. The 20-step Euler schedule is unchanged.
+- Added optional local reuse of Qwen3-VL conditioning. It is off by default. Keep the embeddings private.
+- Included an FFmpeg comparison tool, CPU round-trip fixtures and anonymized telemetry for 16 trials. Full results include the first run, changed inputs, a shared memory pool trial and repeat renders with matching RGB24 and PCM16.
+- On the 704 × 896 pair, time with initial recording fell from 1,302.66 s to 747.27 s on replay. At 480 × 608, the installed adapter took 711.62 s with a conditioning miss and 637.75 s with a hit. Individual measurements depend on device and system load.
+
+The installed wheel passed 109 local Windows tests. Both CPU codec round trips were exact. The CPU AdamW integration reproduced 14 updates across four restarts. The source data cover 288 sampled intervals in 16 runs. The high-resolution capture and replay matched on both decoded streams. A separate 896 × 1120 run took 21m06s with a new prompt.
+
+The video adapter is separate from the Klein training and image inference paths. Existing paused jobs require their original environment. The wheel contains the library and command line tools. The source archive includes tests, measurement tables and replay scripts. No private models, embeddings, prompts or media are bundled.
+
+---
+
 # WeightStream 0.2.0
 
 [Run inference](inference.md#run-one-checkpoint) · [Study and traces](inference.md) · [Additional workloads](workloads.md) · [Russian summary](inference.ru.md)

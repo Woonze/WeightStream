@@ -39,6 +39,8 @@ __pycache__/
 !benchmarks/inference_extra.csv
 !benchmarks/strength_timing.csv
 !benchmarks/public_render.csv
+!benchmarks/video_runs.csv
+!benchmarks/video_steps.csv
 report.json
 comparison.json
 selection.json
