@@ -1,3 +1,11 @@
+# WeightStream 0.4.0
+
+[Qwen setup and measurements](moe.md) · [По-русски](moe.ru.md) · [Complete ledger](../benchmarks/moe_runs.json)
+
+The new `weightstream-llama` source adapter adds an opt-in host tier for evicted experts in llama.cpp b13735. On a single 8 GiB RTX 4060, two writing requests averaged 5.517 tokens/s versus 2.973 with the previous tuned configuration. Both visible outputs and a JSON extraction check matched. The configurations differ in GPU cache size and loading mode. The measurements include 25 launches, two startup failures, 43,595 verified hits across three check runs and negative results for draft decoding.
+
+This release also packages the [kept WAV path](soundtrack-study.md) added after 0.3.0. Install the wheel for the source adapter, then rebuild llama.cpp in a separate checkout. Neither model weights nor precompiled inference binaries are bundled.
+
 # WeightStream 0.3.0
 
 [Video setup and measurements](video.md) · [Инструкция на русском](video.ru.md)

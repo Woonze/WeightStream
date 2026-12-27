@@ -45,6 +45,14 @@ jobs:
       - run: weightstream pack-inference --help
       - run: weightstream-video --help
       - run: python benchmarks/analyze_video.py
+      - run: python benchmarks/analyze_moe.py
+      - run: weightstream-llama --help
+      - if: runner.os == 'Windows'
+        run: cl /nologo /EHsc /std:c++17 /O2 tests/moe_cache.cpp /Fe:moe-check.exe
+      - if: runner.os == 'Windows'
+        run: .\moe-check.exe
+      - if: runner.os == 'Linux'
+        run: g++ -O2 -std=c++17 -pthread tests/moe_cache.cpp -o moe-check && ./moe-check
       - run: python benchmarks/compare_klein.py --out unused render --help
       - run: python benchmarks/compare_klein.py --help
       - run: python benchmarks/replay_cache.py

@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <strong>Windows x64 · NVIDIA CUDA · FLUX.2 [klein] Base 9B · MiniMax H3 · v0.3.0</strong><br>
+  <strong>Windows x64 · NVIDIA CUDA · FLUX.2 [klein] · MiniMax H3 · llama.cpp · v0.4.0</strong><br>
   <a href="README.ru.md">По-русски</a> ·
   <a href="docs/setup.md">Installation</a> ·
   <a href="docs/architecture.md">Architecture</a> ·
@@ -12,6 +12,10 @@
 </p>
 
 # WeightStream
+
+**[0.4.0 · Qwen expert caching](docs/moe.md)** · **2.97 → 5.52 tokens/s** across two long writing jobs on an RTX 4060 8 GiB with 16 GiB RAM and a SATA SSD. The two configurations used the same Q4_K_M weights. Visible output matched byte for byte at temperature zero. The new source adapter for llama.cpp b13735 keeps evicted expert slices in RAM.
+
+[Build the server](docs/moe.md#install-on-a-separate-checkout) · [25 launches](benchmarks/moe_runs.json) · [Recalculate the result](benchmarks/analyze_moe.py) · [Limits and controls](docs/moe.md#evidence-and-controls)
 
 **[New in 0.3.0 · WanGP video](docs/video.md)** · On one RTX 4060, a 124-frame MiniMax H3 Ref2VA task at 704 × 896 took **21m43s to render and record the cache, then 12m27s to replay**. The decoded RGB and PCM streams matched exactly. A second cache can reuse conditioning for repeated prompts and reference photos. These numbers compare two runs on one PC, including cache creation on the first run.
 
