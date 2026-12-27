@@ -65,12 +65,32 @@ def validate(s):
         "image_mask",
         "video_source",
         "video_guide",
-        "audio_guide",
+        "audio_guide2",
+        "audio_guide3",
+        "audio_source",
+        "replace_voice_method",
+        "postprocess_audio",
         "overrides",
         "prompt_enhancer",
     ):
         require(not s.get(name), f"Unsupported option: {name}")
     require(isinstance(s.get("seed"), int) and s["seed"] >= 0, "Use a fixed nonnegative seed")
+    if s.get("audio_prompt_type") or s.get("audio_guide"):
+        require(s.get("audio_prompt_type") == "AS", "Only the kept soundtrack mode AS is supported")
+        wav = s.get("audio_guide")
+        require(
+            isinstance(wav, str)
+            and Path(wav).is_absolute()
+            and Path(wav).suffix.lower() == ".wav"
+            and Path(wav).is_file(),
+            "AS requires one existing absolute WAV path",
+        )
+
+
+def schedule_signature(runtime, task):
+    # A fully conditioned soundtrack changes the time roles in H3 packing.
+    # Keep silent-task manifests compatible and still verify actual inputs per block.
+    return key([runtime, "AS"]) if task.get("audio_prompt_type") == "AS" else runtime
 
 
 def stamp(path):
@@ -288,7 +308,11 @@ class Adapter:
                     and not model.control_layers,
                     "Unsupported H3 architecture or multiple jobs",
                 )
-                tables = Schedule(self.args.cache, self.args.mode, self.signature())
+                tables = Schedule(
+                    self.args.cache,
+                    self.args.mode,
+                    schedule_signature(self.signature(), self.args.task_data),
+                )
                 self.schedule = tables
                 for i, block in enumerate(model.blocks):
                     proj = block.adaln_proj
@@ -336,6 +360,7 @@ def main():
         setattr(args, field, getattr(args, field).resolve())
     task = read(args.task)
     validate(task)
+    args.task_data = task
     require(not args.output.exists() or not any(args.output.iterdir()), "Use empty output folder")
     require(args.mode != "record" or not args.cache.exists(), "Use a new cache directory")
     args.output.mkdir(exist_ok=True, parents=True)

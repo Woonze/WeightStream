@@ -1,7 +1,9 @@
 """Small independent H3 fixtures. No WanGP checkout, GPU, photos or videos required."""
 
+import importlib.util
 import tempfile
 import unittest
+import wave
 from pathlib import Path
 from unittest.mock import Mock
 
@@ -11,6 +13,7 @@ from weightstream.video import (
     cache_prompts,
     prompt_key,
     read,
+    schedule_signature,
     stamp,
     validate,
 )
@@ -20,6 +23,12 @@ try:
     import torch
 except ModuleNotFoundError:
     torch = None
+
+audit_spec = importlib.util.spec_from_file_location(
+    "video_tables", Path(__file__).resolve().parents[1] / "benchmarks" / "audit_video_tables.py"
+)
+video_tables = importlib.util.module_from_spec(audit_spec)
+audit_spec.loader.exec_module(video_tables)
 
 
 def task(**changes):
@@ -39,6 +48,46 @@ def task(**changes):
 
 
 class Scope(unittest.TestCase):
+    def test_keep_one_wav(self):
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td).resolve() / "voice.WAV"
+            with wave.open(str(path), "wb") as stream:
+                stream.setparams((2, 2, 48000, 0, "NONE", ""))
+                stream.writeframes(bytes(1920))
+            sample = task(audio_prompt_type="AS", audio_guide=str(path))
+            validate(sample)
+            for change in (
+                {"audio_guide": None},
+                {"audio_guide": "voice.WAV"},
+                {"audio_guide": [str(path)]},
+                {"audio_guide": str(path.with_name("missing.wav"))},
+                {"audio_guide2": str(path)},
+                {"audio_guide3": str(path)},
+                {"audio_prompt_type": "A"},
+                {"audio_prompt_type": "KS"},
+                {"audio_prompt_type": ""},
+                {"audio_source": str(path)},
+                {"replace_voice_method": "swap"},
+                {"postprocess_audio": "process"},
+            ):
+                with self.subTest(change=change), self.assertRaises(ValueError):
+                    validate({**sample, **change})
+
+    def test_soundtrack_cache_namespace(self):
+        unchanged = schedule_signature("v030", task(audio_prompt_type=""))
+        self.assertEqual(unchanged, "v030")
+        one = task(audio_prompt_type="AS", audio_guide="one.wav")
+        two = task(audio_prompt_type="AS", audio_guide="two.wav")
+        marked = schedule_signature("v030", one)
+        self.assertNotEqual(marked, unchanged)
+        self.assertEqual(marked, schedule_signature("v030", two))
+        self.assertNotEqual(marked, schedule_signature("new", one))
+        with tempfile.TemporaryDirectory() as td:
+            folder = Path(td) / "cache"
+            Schedule(folder, "record", unchanged, steps=0).finish()
+            with self.assertRaisesRegex(ValueError, "runtime changed"):
+                Schedule(folder, "replay", marked)
+
     def test_seed_variants(self):
         for seed in [0, 123, 9403]:
             validate(task(seed=seed))
@@ -132,6 +181,43 @@ class CacheTests(unittest.TestCase):
         s.finish()
         with self.assertRaises(ValueError):
             s.replay(0, self.x, 2)
+
+    def test_soundtrack_cpu_audit(self):
+        x = torch.arange(8, dtype=torch.float32).reshape(4, 2)
+        run = self.fresh(mode="record")
+        for step in range(2):
+            for block in range(3):
+                values = torch.zeros(12, 12, dtype=torch.bfloat16)
+                values[:6] = step + block
+                if step:
+                    values[6, 0] = -0.0
+                run.capture(block, x + step, values.chunk(6, dim=-1))
+        run.finish()
+        stats = video_tables.audit(self.folder, steps=2, blocks=3, hidden=2)
+        self.assertEqual(stats["input_rows"], [4])
+        self.assertEqual(stats["projection_calls"], 6)
+        self.assertEqual(stats["projection_rows"], 72)
+        self.assertEqual(stats["rows_matching_step_one"], 15)
+        self.assertEqual(stats["matching_payload_bytes"], 15 * 12 * 2)
+        self.assertEqual(
+            stats["table_file_bytes"],
+            sum(p.stat().st_size for p in self.folder.glob("*.safetensors")),
+        )
+
+    def test_table_audit_detects_one_bit(self):
+        x = torch.tensor([[0.0]], dtype=torch.float32)
+        with self.assertRaisesRegex(ValueError, "Reconstructed tensor differs"):
+            video_tables.compare_rows(-x, x, None)
+
+    def test_ref2va_widths(self):
+        x = torch.zeros(4, 2688)
+        run = Schedule(self.folder, "record", "sig", 1, 1)
+        values = torch.zeros(12, 32256, dtype=torch.bfloat16)
+        run.capture(0, x, values.chunk(6, dim=-1))
+        run.finish()
+        stats = video_tables.audit(self.folder, steps=1, blocks=1)
+        self.assertEqual(stats["projection_width"], 5376)
+        self.assertEqual(stats["projection_rows"], 12)
 
     def test_all_layers_checked_including_negative_zero(self):
         self.record()

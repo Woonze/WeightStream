@@ -1,0 +1,153 @@
+{
+  "setup": {
+    "gpu": "NVIDIA RTX 4060 8 GiB",
+    "ram_gib": 16,
+    "platform": "Windows",
+    "wangp": "22.02",
+    "mmgp": "5.3.0",
+    "mode": "record",
+    "conditioning": "miss",
+    "audio_prompt_type": "AS",
+    "samples_per_second": 48000,
+    "width": 704,
+    "height": 896,
+    "fps": 24,
+    "frames": 294,
+    "euler_steps": 20
+  },
+  "measurements": {
+    "wall": 2764.33,
+    "steps": [
+      {
+        "step": 2,
+        "seconds": 125.45,
+        "read_gib": 30.733
+      },
+      {
+        "step": 3,
+        "seconds": 132.97,
+        "read_gib": 31.012
+      },
+      {
+        "step": 4,
+        "seconds": 108.73,
+        "read_gib": 28.047
+      },
+      {
+        "step": 5,
+        "seconds": 108.65,
+        "read_gib": 28.568
+      },
+      {
+        "step": 6,
+        "seconds": 98.93,
+        "read_gib": 28.082
+      },
+      {
+        "step": 7,
+        "seconds": 107.04,
+        "read_gib": 28.326
+      },
+      {
+        "step": 8,
+        "seconds": 94.03,
+        "read_gib": 28.325
+      },
+      {
+        "step": 9,
+        "seconds": 100.04,
+        "read_gib": 28.419
+      },
+      {
+        "step": 10,
+        "seconds": 94.09,
+        "read_gib": 28.451
+      },
+      {
+        "step": 11,
+        "seconds": 96.02,
+        "read_gib": 28.464
+      },
+      {
+        "step": 12,
+        "seconds": 94.28,
+        "read_gib": 28.187
+      },
+      {
+        "step": 13,
+        "seconds": 95.99,
+        "read_gib": 28.17
+      },
+      {
+        "step": 14,
+        "seconds": 98.26,
+        "read_gib": 28.865
+      },
+      {
+        "step": 15,
+        "seconds": 92.14,
+        "read_gib": 27.896
+      },
+      {
+        "step": 16,
+        "seconds": 161.31,
+        "read_gib": 28.153
+      },
+      {
+        "step": 17,
+        "seconds": 92.81,
+        "read_gib": 28.759
+      },
+      {
+        "step": 18,
+        "seconds": 93.94,
+        "read_gib": 28.049
+      },
+      {
+        "step": 19,
+        "seconds": 98.47,
+        "read_gib": 28.169
+      }
+    ],
+    "median_step": 98.37,
+    "mean_step": 105.17,
+    "mean_reads": 28.59,
+    "gpu_pct": 90.3,
+    "peak_vram": 8121,
+    "min_ram": 21
+  },
+  "audit": {
+    "standard": {
+      "projection_calls": 1000,
+      "input_rows": [
+        3
+      ],
+      "projection_width": 5376,
+      "projection_rows": 9000,
+      "rows_matching_step_one": 2850,
+      "table_file_bytes": 581328640,
+      "matching_payload_bytes": 183859200
+    },
+    "soundtrack": {
+      "projection_calls": 1000,
+      "input_rows": [
+        4
+      ],
+      "projection_width": 5376,
+      "projection_rows": 12000,
+      "rows_matching_step_one": 5700,
+      "table_file_bytes": 775080960,
+      "matching_payload_bytes": 367718400
+    }
+  },
+  "review": {
+    "retained_frames": 264,
+    "detected": 264,
+    "median_start": 0.86095,
+    "median_held": 0.70795,
+    "min_start": 0.7899,
+    "all_frames_audio_correlation": 0.999902,
+    "first_retained_frame": 30,
+    "export_ssim": 0.995602
+  }
+}

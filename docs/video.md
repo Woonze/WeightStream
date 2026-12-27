@@ -4,6 +4,49 @@
 
 WeightStream 0.3.0 can reuse modulation tensors in a second local WanGP process. The first job renders a video and records the tables. Each subsequent job can change the prompt, photos and seed, provided its actual time embeddings match. An optional second cache can also avoid repeating Qwen3-VL encoding when the prompt and reference presentation are identical.
 
+## Kept soundtrack (source tree)
+
+[294-frame soundtrack trial and projection checks](soundtrack-study.md)
+
+For a speaking shot, start with the reference image configuration below. Supply
+one local WAV through the following fields in the flat task JSON.
+
+```json
+{
+  "audio_prompt_type": "AS",
+  "audio_guide": "D:/jobs/speech.wav"
+}
+```
+
+In WanGP 22.02 this sends the waveform to H3 as a timing condition. The adapter
+checks the mode and file path. WanGP reads the audio. Disable additional guides,
+voice replacement and audio postprocessing. Keep the speaker's mouth visible and
+explicitly request synchronized speaking in the shot description. Avoid writing
+out the dialogue or assigning a reference label to the soundtrack. Inspect lip
+closures and pauses afterwards. The video encoder can change the audio sample
+rate and codec. Keep the source WAV for editing.
+
+Use the record and replay commands below with a **fresh cache directory for AS**.
+The adapter separates the schedule signatures before loading tables. Existing
+non-AS signatures retain their original format. The waveform stays outside
+the schedule key because the cache supplies time-dependent modulation only.
+Every block still checks its live time input. A different duration or packing
+can require a new recording even in the same mode. Only use trusted local
+assets. This feature is in the source tree, outside the 0.3.0 wheel.
+
+To check a completed cache locally, use the WanGP Python environment with
+the current package installed and run this command from the repository root.
+
+```powershell
+python benchmarks/audit_video_tables.py D:\jobs\h3-soundtrack
+```
+
+The audit exercises the real replay code on CPU using captured time inputs.
+It concatenates each projection's six outputs, checks their raw bytes against
+the stored tensor and counts rows identical to the same position in step one.
+The count measures redundancy. No rows are removed. A second render and a
+decoded stream comparison are still required to establish video equivalence.
+
 ## Run locally
 
 Use an existing, trusted WanGP installation that already renders the task by itself. The measured environment was Windows x64, Python 3.11, PyTorch 2.10.0+cu130, WanGP 22.02, MMGP 5.3.0, NVIDIA RTX 4060 8 GiB and 16 GiB system memory. WeightStream uses WanGP's installed PyTorch, safetensors, kernels and checkpoints. The standard library CLI and Klein tools remain usable without those optional dependencies.
