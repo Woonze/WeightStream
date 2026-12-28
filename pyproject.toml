@@ -22,6 +22,8 @@ Issues = "https://github.com/Woonze/WeightStream/issues"
 weightstream = "weightstream.cli:main"
 weightstream-video = "weightstream.video:main"
 weightstream-llama = "weightstream.llama:main"
+weightstream-qwen-image = "weightstream.qwen_image:main"
+weightstream-qwen-image-check = "weightstream.qwen_image_check:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
