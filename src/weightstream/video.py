@@ -13,7 +13,10 @@ import types
 import uuid
 from pathlib import Path
 
-from . import __version__
+# Change only when the table format or computation changes. Early releases
+# hashed the package version, including updates unrelated to the video worker.
+H3_FORMAT = "h3-adaln-v1"
+LEGACY_FORMATS = ("0.3.0", "0.4.0", "0.5.0", "0.6.0")
 
 
 def require(condition, message):
@@ -93,6 +96,15 @@ def schedule_signature(runtime, task):
     return key([runtime, "AS"]) if task.get("audio_prompt_type") == "AS" else runtime
 
 
+def runtime_signature(fields, task, recorded=None):
+    """Keep the original runtime identity for the private conditioning cache."""
+    for version in (H3_FORMAT, *LEGACY_FORMATS):
+        runtime = key([version, *fields])
+        if recorded is None or schedule_signature(runtime, task) == recorded:
+            return runtime
+    raise ValueError("Model or runtime changed. Record a fresh cache")
+
+
 def stamp(path):
     """Cheap local identity check. Use only with trusted, immutable model files."""
     path = Path(path).resolve(strict=True)
@@ -122,13 +134,17 @@ def load_tensors(folder, name, checksum):
 class Schedule:
     """One AdaLN table in host memory, with an ordered traversal of all blocks."""
 
-    def __init__(self, path, mode, signature, steps=20, blocks=50):
+    def __init__(self, path, mode, signature, steps=20, blocks=50, stage=False):
         self.folder, self.mode = path, mode
         self.signature = signature
         self.steps, self.blocks = steps, blocks
         self.tick = 0
         self.data = {}
         self.hashes = []
+        require(not stage or mode == "replay", "Staging is only valid for replay")
+        self.stage = stage
+        self.packed = None
+        self.staged_steps = 0
         if mode == "record":
             path.mkdir(parents=True, exist_ok=False)
         else:
@@ -147,6 +163,7 @@ class Schedule:
         require(step < self.steps and block == index, "Unexpected block order or extra pass")
         actual = x.detach().contiguous().view(torch.uint8)
         if not block:
+            self.packed = None
             self.data.clear()
             if self.mode == "record":
                 self.data["input"] = x.detach().contiguous().cpu().clone()
@@ -177,11 +194,33 @@ class Schedule:
 
     def replay(self, i, x, hidden):
         step = self.visit(i, x)
-        value = self.data[str(i)]
+        if self.stage and not i:
+            self.stage_step(x.device)
+        value = self.data[str(i)] if self.packed is None else self.packed[i]
         require(value.shape == (len(x) * 3, 6 * hidden), "Wrong modulation shape")
         if i == self.blocks - 1:
             print("WeightStream verified", step + 1, flush=True)
         return value.to(x.device).chunk(6, dim=-1)
+
+    def stage_step(self, device):
+        """One upload for all block outputs. Only the current step is resident."""
+        import torch
+
+        values = [self.data[str(i)] for i in range(self.blocks)]
+        sample = values[0]
+        require(
+            all(v.shape == sample.shape and v.dtype == sample.dtype for v in values),
+            "Inconsistent block projections",
+        )
+        needed = sample.numel() * sample.element_size() * self.blocks
+        if device.type == "cuda" and torch.cuda.mem_get_info(device)[0] < needed + (128 << 20):
+            return
+        try:
+            self.packed = torch.stack(values, dim=0).to(device)
+        except torch.cuda.OutOfMemoryError:
+            return
+        self.staged_steps += 1
+        self.data.clear()
 
     def finish(self):
         require(
@@ -263,17 +302,19 @@ class Adapter:
         files.extend(sorted(Path("models/minimax_h3").rglob("*.py")))
         cfg = read(Path("wgp_config.json"))
         require(cfg.get("transformer_quantization") == "int8", "Use the INT8 checkpoint")
-        return key(
-            [
-                __version__,
-                self.models,
-                [digest(f) for f in files],
-                cfg,
-                torch.__version__,
-                torch.version.cuda,
-                torch.cuda.get_device_name(),
-            ]
-        )
+        fields = [
+            self.models,
+            [digest(f) for f in files],
+            cfg,
+            torch.__version__,
+            torch.version.cuda,
+            torch.cuda.get_device_name(),
+        ]
+        recorded = None
+        if self.args.mode == "replay":
+            recorded = read(self.args.cache / "manifest.json")["signature"]
+            require(isinstance(recorded, str) and recorded, "Invalid runtime signature")
+        return runtime_signature(fields, self.args.task_data, recorded)
 
     def patch(self, mod):
         if mod.__name__.endswith(".pipeline"):
@@ -312,6 +353,7 @@ class Adapter:
                     self.args.cache,
                     self.args.mode,
                     schedule_signature(self.signature(), self.args.task_data),
+                    stage=self.args.stage_tables,
                 )
                 self.schedule = tables
                 for i, block in enumerate(model.blocks):
@@ -348,6 +390,11 @@ class Adapter:
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=("record", "replay"))
+    parser.add_argument(
+        "--stage-tables",
+        action="store_true",
+        help="Replay with one packed projection upload per step when VRAM permits",
+    )
     for name in ("app", "task", "cache", "output"):
         parser.add_argument("--" + name, type=Path, required=True)
     parser.add_argument(
@@ -356,6 +403,8 @@ def main():
         help="Cache private prompt and reference embeddings locally",
     )
     args = parser.parse_args()
+    if args.stage_tables and args.mode != "replay":
+        parser.error("--stage-tables requires replay")
     for field in ("app", "task", "cache", "output"):
         setattr(args, field, getattr(args, field).resolve())
     task = read(args.task)
@@ -389,6 +438,8 @@ def main():
     require(not args.conditioning or adapter.hooked, "Missing conditioning hook")
     require(len(list(args.output.glob("*.mp4"))) == 1, "Expected one video")
     adapter.schedule.finish()
+    if args.stage_tables:
+        print("WeightStream staged steps", adapter.schedule.staged_steps, flush=True)
     print("WeightStream H3 complete", flush=True)
 
 

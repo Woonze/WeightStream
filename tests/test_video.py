@@ -5,14 +5,18 @@ import tempfile
 import unittest
 import wave
 from pathlib import Path
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 from weightstream.video import (
+    H3_FORMAT,
+    LEGACY_FORMATS,
     Schedule,
     attach,
     cache_prompts,
+    key,
     prompt_key,
     read,
+    runtime_signature,
     schedule_signature,
     stamp,
     validate,
@@ -48,6 +52,25 @@ def task(**changes):
 
 
 class Scope(unittest.TestCase):
+    def test_video_format_identity(self):
+        fields = ["weights", "source", {"preset": 4}, "torch", "cuda", "device"]
+        voiced = task(audio_prompt_type="AS")
+        self.assertEqual(runtime_signature(fields, voiced), key([H3_FORMAT, *fields]))
+        for tag in (*LEGACY_FORMATS, H3_FORMAT):
+            old = key([tag, *fields])
+            recorded = schedule_signature(old, voiced)
+            self.assertEqual(runtime_signature(fields, voiced, recorded), old)
+            self.assertEqual(runtime_signature(fields, task(), old), old)
+            with self.assertRaises(ValueError):
+                runtime_signature(fields, task(), recorded)
+            for i in range(len(fields)):
+                altered = fields[:]
+                altered[i] = "changed"
+                with self.assertRaises(ValueError):
+                    runtime_signature(altered, voiced, recorded)
+        with self.assertRaises(ValueError):
+            runtime_signature(fields, task(), key(["other", *fields]))
+
     def test_keep_one_wav(self):
         with tempfile.TemporaryDirectory() as td:
             path = Path(td).resolve() / "voice.WAV"
@@ -182,6 +205,43 @@ class CacheTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             s.replay(0, self.x, 2)
 
+    def test_one_projection_batch_per_step(self):
+        self.record()
+        regular = self.fresh()
+        staged = Schedule(self.folder, "replay", "s", 2, 3, stage=True)
+        for step in range(2):
+            for i in range(3):
+                reference = regular.replay(i, self.x + step, 2)
+                candidate = staged.replay(i, self.x + step, 2)
+                for a, b in zip(reference, candidate, strict=True):
+                    self.assertTrue(torch.equal(a.view(torch.uint8), b.view(torch.uint8)))
+                self.assertEqual(staged.staged_steps, step + 1)
+                self.assertFalse(staged.data)
+        regular.finish()
+        staged.finish()
+
+    def test_staged_fallback_and_input_guard(self):
+        self.record()
+        s = Schedule(self.folder, "replay", "s", 2, 3, stage=True)
+        with patch("torch.stack", side_effect=torch.cuda.OutOfMemoryError):
+            parts = s.replay(0, self.x, 2)
+        self.assertTrue(torch.equal(torch.cat(parts, dim=-1), self.val))
+        self.assertEqual(s.staged_steps, 0)
+        s.replay(1, self.x, 2)
+        s.replay(2, self.x, 2)
+        s.replay(0, self.x + 1, 2)
+        s.replay(1, self.x + 2, 2)
+        with self.assertRaisesRegex(ValueError, "input changed"):
+            s.replay(2, self.x + 1, 2)
+
+    def test_staging_rejects_mixed_precision(self):
+        s = self.fresh("record")
+        s.data = {"0": self.val, "1": self.val.float(), "2": self.val}
+        with self.assertRaisesRegex(ValueError, "Inconsistent"):
+            s.stage_step(self.val.device)
+        with self.assertRaisesRegex(ValueError, "only valid"):
+            Schedule(self.folder, "record", "s", stage=True)
+
     def test_soundtrack_cpu_audit(self):
         x = torch.arange(8, dtype=torch.float32).reshape(4, 2)
         run = self.fresh(mode="record")
@@ -194,6 +254,9 @@ class CacheTests(unittest.TestCase):
                 run.capture(block, x + step, values.chunk(6, dim=-1))
         run.finish()
         stats = video_tables.audit(self.folder, steps=2, blocks=3, hidden=2)
+        staged = video_tables.audit(self.folder, steps=2, blocks=3, hidden=2, stage=True)
+        self.assertEqual(stats["packed_steps"], 0)
+        self.assertEqual(staged, {**stats, "packed_steps": 2})
         self.assertEqual(stats["input_rows"], [4])
         self.assertEqual(stats["projection_calls"], 6)
         self.assertEqual(stats["projection_rows"], 72)

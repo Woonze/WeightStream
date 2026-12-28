@@ -25,7 +25,7 @@ A mode-specific signature now separates the two schedule types. Fresh AS tasks n
 
 A separate process sampled the device and process tree about every two seconds. Intervals run from the first observed completion line for one denoising step to the next. The trace has steps 2–19. The first step includes setup and the final progress line was labeled VAE decoding. All 20 steps recorded successfully. Wall time includes application startup, model loading, rendering and shutdown. It excludes later QA and editing. Process I/O includes cached reads. Other applications shared the machine, so neither the peak nor the 21 MiB low point measures this worker in isolation.
 
-This is a recording run. There is no paired GPU replay measurement for AS. The [earlier paired trials](video.md) used shorter clips and a different time layout. Their speedup does not establish a speedup for this workload.
+This was the recording run. [Follow-up on the same AS job](dialogue.md) compares ordinary and packed GPU replays. Both matched each other after decoding. The recording differed from both in RGB24. The [earlier paired trials](video.md) used shorter clips and a different time layout.
 
 ## Byte comparison and storage hypothesis
 

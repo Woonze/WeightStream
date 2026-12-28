@@ -27,12 +27,12 @@ def compare_rows(actual, expected, first):
     return int((raw == byte_rows(first)).all(dim=1).sum())
 
 
-def audit(folder, steps=20, blocks=50, hidden=5376):
+def audit(folder, steps=20, blocks=50, hidden=5376, stage=False):
     """Use recorded inputs as the fixture. This does not execute H3 or validate a new job."""
     import torch
 
     meta = read(folder / "manifest.json")
-    schedule = Schedule(folder, "replay", meta["signature"], steps, blocks)
+    schedule = Schedule(folder, "replay", meta["signature"], steps, blocks, stage=stage)
     first = None
     cache_bytes = 0
     reused_bytes = 0
@@ -58,7 +58,9 @@ def audit(folder, steps=20, blocks=50, hidden=5376):
             first = table
         del table
     schedule.finish()
+    require(not stage or schedule.staged_steps == steps, "Incomplete CPU packing audit")
     return {
+        "packed_steps": schedule.staged_steps,
         "steps": steps,
         "blocks": blocks,
         "projection_calls": schedule.tick,
@@ -76,8 +78,9 @@ if __name__ == "__main__":
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("cache", type=Path)
+    parser.add_argument("--stage-tables", action="store_true", help="Audit packed CPU replay")
     args = parser.parse_args()
     torch.set_num_threads(1)
     with contextlib.redirect_stdout(io.StringIO()):
-        counts = audit(args.cache)
+        counts = audit(args.cache, stage=args.stage_tables)
     print(json.dumps(counts, indent=2))

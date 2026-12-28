@@ -31,7 +31,7 @@
 
 [Run a video pair](docs/video.md#run-locally) · [16 measured jobs](benchmarks/video_runs.csv) · [Compare your files](benchmarks/verify_video.py) · [Release notes](docs/release.md)
 
-**New in the source tree** · [Keep a supplied WAV in WanGP](docs/video.md#kept-soundtrack-source-tree) · [294-frame run and two CPU cache audits](docs/soundtrack-study.md). The AS recording and all 2,000 cached projection checks completed. A paired GPU speedup for this mode remains unmeasured.
+**[Dialogue study · source tree](docs/dialogue.md)** · On a 294-frame H3 job with a supplied WAV, ordinary replay took **33m23s** and packed replay took **32m31s**. Decoded RGB24 and PCM16 matched between replays. Both replays differed visually from the cache recording at the byte level. [Run locally](docs/video.md) · [Compare three models](docs/dialogue.md#new-takes) · [Recalculate the numbers](benchmarks/analyze_dialogue.py)
 
 **[0.2.0 · BF16 inference](docs/inference.md)** · A single 50-step render went from **19m53s to 11m05s** in four sequential configurations on one 8 GiB RTX 4060. All four PNGs matched the reference byte for byte. The full cache took 3m21s to build once and used 11.47 GiB of SSD space. These runs reused prompt embeddings. Training results are reported separately below.
 

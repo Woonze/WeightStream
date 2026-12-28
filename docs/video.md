@@ -6,7 +6,7 @@ WeightStream 0.3.0 can reuse modulation tensors in a second local WanGP process.
 
 ## Kept soundtrack (source tree)
 
-[294-frame soundtrack trial and projection checks](soundtrack-study.md)
+[First 294-frame trial](soundtrack-study.md) · [Two GPU replays and three new takes](dialogue.md)
 
 For a speaking shot, start with the reference image configuration below. Supply
 one local WAV through the following fields in the flat task JSON.
@@ -39,6 +39,7 @@ the current package installed and run this command from the repository root.
 
 ```powershell
 python benchmarks/audit_video_tables.py D:\jobs\h3-soundtrack
+python benchmarks/audit_video_tables.py D:\jobs\h3-soundtrack --stage-tables
 ```
 
 The audit exercises the real replay code on CPU using captured time inputs.
@@ -46,6 +47,12 @@ It concatenates each projection's six outputs, checks their raw bytes against
 the stored tensor and counts rows identical to the same position in step one.
 The count measures redundancy. No rows are removed. A second render and a
 decoded stream comparison are still required to establish video equivalence.
+
+### Packed replay
+
+Append `--stage-tables` to **replay** to stack the current step's projections on the host and transfer them together. The same stored files serve both modes. The worker checks free CUDA memory before staging and falls back to one projection at a time if the pack cannot fit with a 128 MiB margin or the allocation raises a CUDA OOM. Other allocations can still fail. Look for `WeightStream staged steps` and the final completion message. A lower count means fewer packed steps. This option is off by default.
+
+The schedule uses a stable computation identifier, `h3-adaln-v1`. Replays also try the exact signatures derived from versions 0.3.0 through 0.6.0 with the current runtime fields. This retains the conditioning key for a compatible older recording. Changed model stamps, tracked source files, device, configuration or time inputs still invalidate reuse. Keep the entire job local and compare the decoded results before adopting it.
 
 ## Run locally
 
