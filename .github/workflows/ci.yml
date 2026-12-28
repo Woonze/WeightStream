@@ -47,6 +47,7 @@ jobs:
       - run: python benchmarks/analyze_video.py
       - run: python benchmarks/analyze_moe.py
       - run: python benchmarks/analyze_forecast.py
+      - run: python benchmarks/analyze_qwen4.py
       - run: python benchmarks/run_moe.py --help
       - run: python benchmarks/replay_routes.py --help
       - run: weightstream-llama --help
@@ -60,6 +61,10 @@ jobs:
         run: cl /nologo /EHsc /std:c++17 /O2 tests/moe_forecast.cpp /Fe:forecast-check.exe
       - if: runner.os == 'Windows'
         run: .\forecast-check.exe
+      - if: runner.os == 'Windows'
+        run: cl /nologo /EHsc /std:c++17 /O2 /D_CRT_SECURE_NO_WARNINGS tests/moe_multi.cpp /Fe:multi-check.exe
+      - if: runner.os == 'Windows'
+        run: .\multi-check.exe
       - if: runner.os == 'Linux'
         run: g++ -O2 -std=c++17 -pthread tests/moe_forecast.cpp -o forecast-check && ./forecast-check
       - run: python benchmarks/compare_klein.py --out unused render --help

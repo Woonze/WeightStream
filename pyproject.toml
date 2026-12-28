@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "weightstream-klein"
-version = "0.5.0"
+version = "0.6.0"
 description = "Weight streaming for FLUX.2 Klein, WanGP MiniMax H3 and llama.cpp MoE inference"
 requires-python = ">=3.11"
 readme = "README.md"

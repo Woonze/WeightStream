@@ -1,5 +1,7 @@
 # What made the training step faster?
 
+For llama.cpp inference see [Qwen4 multi-read results](qwen4.md), [forecast cache](forecast.md) and [the first MoE study](moe.md).
+
 For the newer generation experiments see [inference traces](inference.md) and [additional workloads](workloads.md). The [2,000-update study](panel.md) covers the longer training run.
 
 [Overview](../README.md) · [Raw step times](../benchmarks/steps.csv) · [Read counters](../benchmarks/io.csv) · [Loss trace](../benchmarks/loss.csv)

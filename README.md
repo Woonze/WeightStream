@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <strong>Windows x64 · NVIDIA CUDA · FLUX.2 [klein] · MiniMax H3 · llama.cpp · v0.5.0</strong><br>
+  <strong>Windows x64 · NVIDIA CUDA · FLUX.2 [klein] · MiniMax H3 · llama.cpp · v0.6.0</strong><br>
   <a href="README.ru.md">По-русски</a> ·
   <a href="docs/setup.md">Installation</a> ·
   <a href="docs/architecture.md">Architecture</a> ·
@@ -12,6 +12,10 @@
 </p>
 
 # WeightStream
+
+**[0.6.0 · Qwen4 on 8 GiB of VRAM](docs/qwen4.md)** · Two scripts in **5m15s**, down from 12m41s on tuned llama.cpp. The new Windows queue reached **10.34 tokens/s**, 2.91× stock and 1.03× the existing WeightStream cache. The single-read profile won the first comparison. Results cover one RTX 4060 and two repeats per WeightStream profile.
+
+[Build with --multi](docs/qwen4.md#build-and-run) · [11 launches and 23 requests](benchmarks/qwen4_runs.json) · [Audit the results](benchmarks/analyze_qwen4.py) · [Native regression test](tests/moe_multi.cpp)
 
 **[0.5.0 · Predicting reuse and staging expert reads](docs/forecast.md)** · **7.19 tokens/s** across two repeats of the same pair of long scripts. That is **2.42×** the tuned stock llama.cpp baseline and **1.30×** the previous WeightStream profile on this single RTX 4060. No visible output changed at temperature zero. The measured improvement combines the host policy, memory reclamation and read-ahead.
 

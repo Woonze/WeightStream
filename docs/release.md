@@ -1,3 +1,11 @@
+# WeightStream 0.6.0
+
+[Qwen4 setup and evidence](qwen4.md) · [Описание на русском](qwen4.ru.md) · [11 launches and 23 requests](../benchmarks/qwen4_runs.json)
+
+The optional `--multi` build adds bounded, router-confirmed Win32 reads to the forecast adapter for llama.cpp b13735. Use `WS_ASYNC=3` to enable it and `WS_DEPTH` to select 1–24 requests. Mode 2 keeps the original single-read path. Existing build modes are unchanged.
+
+On one 8 GiB RTX 4060, Qwen4 delivered 10.341 tokens/s across two repeats, compared with 10.029 on 0.5.0 and 3.557 on tuned stock. The first comparison favored 0.5.0. Eight visible scripts and four JSON controls matched stock byte for byte. Separate verification compared 12,516 host hits and 13,845 staged reads without errors. The source archive includes a Windows regression test and an offline audit. See the [limits and negative results](qwen4.md#other-trials) before interpreting the speedup.
+
 # WeightStream 0.5.0
 
 [Forecast setup and study](forecast.md) · [По-русски](forecast.ru.md) · [New measurements](../benchmarks/forecast_runs.json)
