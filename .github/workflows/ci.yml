@@ -48,6 +48,7 @@ jobs:
       - run: weightstream pack-inference --help
       - run: weightstream-video --help
       - run: python benchmarks/analyze_video.py
+      - run: python benchmarks/analyze_dispatch.py
       - run: python benchmarks/analyze_dialogue.py
       - run: python benchmarks/analyze_moe.py
       - run: python benchmarks/analyze_forecast.py

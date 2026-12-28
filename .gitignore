@@ -41,6 +41,7 @@ __pycache__/
 !benchmarks/public_render.csv
 !benchmarks/video_runs.csv
 !benchmarks/video_steps.csv
+!benchmarks/dispatch_samples.csv
 report.json
 comparison.json
 selection.json

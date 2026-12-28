@@ -13,6 +13,8 @@
 
 # WeightStream
 
+**[One GPU across text, image and video](docs/dispatch.md)** · Queue admission, history-based estimates, eleven local jobs and a CPU audit of the recorded resource samples.
+
 **[Qwen-Image 2.1 measurements on an 8 GiB RTX 4060](docs/qwen-image.md)** · Two matched 40-step comparisons ran 3.63× and 2.57× faster than default WanGP profile 4. The study also covers native preload, failed equality checks and the conditions for reproducing the tests.
 
 **[0.6.0 · Qwen4 on 8 GiB of VRAM](docs/qwen4.md)** · Two scripts in **5m15s**, down from 12m41s on tuned llama.cpp. The new Windows queue reached **10.34 tokens/s**, 2.91× stock and 1.03× the existing WeightStream cache. The single-read profile won the first comparison. Results cover one RTX 4060 and two repeats per WeightStream profile.
