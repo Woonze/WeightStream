@@ -1,0 +1,312 @@
+{
+  "schema": 1,
+  "revision": "fd4b254389122332181a7c3db7f27e918eec64e3",
+  "device": "NVIDIA GeForce RTX 4060",
+  "torch": "2.10.0+cu130",
+  "dtype": "bf16",
+  "load_s": 13.46537,
+  "process_s": 137.63207,
+  "trials": [
+    {
+      "case": 1,
+      "control": {
+        "seconds": 5.25,
+        "lufs": -23.0,
+        "peak": -6.5,
+        "heldout": 0.97999,
+        "within": 0.9904,
+        "sound": 1.0
+      },
+      "A": {
+        "seconds": 3.6,
+        "lufs": -23.1,
+        "peak": -8.3,
+        "heldout": 0.97486,
+        "within": 0.98743,
+        "sound": 0.97919,
+        "tts": {
+          "cache": true,
+          "prompt_s": 0.01698,
+          "inference_s": 9.80116,
+          "rawSeconds": 3.6,
+          "peakMiB": 4383.85,
+          "reservedMiB": 4656.0,
+          "nativeHz": 24000,
+          "promptBytes": 24344
+        }
+      },
+      "B": {
+        "seconds": 3.6,
+        "lufs": -23.1,
+        "peak": -9.4,
+        "heldout": 0.97642,
+        "within": 0.98923,
+        "sound": 0.98029,
+        "tts": {
+          "cache": true,
+          "prompt_s": 0.00926,
+          "inference_s": 9.44558,
+          "rawSeconds": 3.6,
+          "peakMiB": 4277.33,
+          "reservedMiB": 4656.0,
+          "nativeHz": 24000,
+          "promptBytes": 16272
+        }
+      }
+    },
+    {
+      "case": 2,
+      "control": {
+        "seconds": 4.27,
+        "lufs": -23.0,
+        "peak": -5.9,
+        "heldout": 0.97522,
+        "within": 0.98737,
+        "sound": 1.0
+      },
+      "A": {
+        "seconds": 2.0,
+        "lufs": -23.0,
+        "peak": -7.4,
+        "heldout": 0.96642,
+        "within": 0.98178,
+        "sound": 0.97178,
+        "tts": {
+          "cache": true,
+          "prompt_s": 0.00484,
+          "inference_s": 5.43207,
+          "rawSeconds": 2.0,
+          "peakMiB": 4348.17,
+          "reservedMiB": 4656.0,
+          "nativeHz": 24000,
+          "promptBytes": 24344
+        }
+      },
+      "B": {
+        "seconds": 2.8,
+        "lufs": -23.1,
+        "peak": -10.5,
+        "heldout": 0.97298,
+        "within": 0.98702,
+        "sound": 0.97526,
+        "tts": {
+          "cache": true,
+          "prompt_s": 0.00465,
+          "inference_s": 7.25592,
+          "rawSeconds": 2.8,
+          "peakMiB": 4261.59,
+          "reservedMiB": 4656.0,
+          "nativeHz": 24000,
+          "promptBytes": 16272
+        }
+      }
+    },
+    {
+      "case": 3,
+      "control": {
+        "seconds": 5.88,
+        "lufs": -23.0,
+        "peak": -6.2,
+        "heldout": 0.97691,
+        "within": 0.99158,
+        "sound": 1.0
+      },
+      "A": {
+        "seconds": 3.6,
+        "lufs": -23.1,
+        "peak": -11.2,
+        "heldout": 0.97348,
+        "within": 0.98615,
+        "sound": 0.97343,
+        "tts": {
+          "cache": true,
+          "prompt_s": 0.00485,
+          "inference_s": 9.44112,
+          "rawSeconds": 3.6,
+          "peakMiB": 4383.85,
+          "reservedMiB": 4656.0,
+          "nativeHz": 24000,
+          "promptBytes": 24344
+        }
+      },
+      "B": {
+        "seconds": 3.84,
+        "lufs": -23.1,
+        "peak": -10.7,
+        "heldout": 0.97552,
+        "within": 0.98981,
+        "sound": 0.97844,
+        "tts": {
+          "cache": true,
+          "prompt_s": 0.00447,
+          "inference_s": 10.22157,
+          "rawSeconds": 3.84,
+          "peakMiB": 4282.28,
+          "reservedMiB": 4656.0,
+          "nativeHz": 24000,
+          "promptBytes": 16272
+        }
+      }
+    },
+    {
+      "case": 4,
+      "control": {
+        "seconds": 5.55,
+        "lufs": -23.0,
+        "peak": -9.6,
+        "heldout": 0.9767,
+        "within": 0.99078,
+        "sound": 1.0
+      },
+      "A": {
+        "seconds": 2.96,
+        "lufs": -23.0,
+        "peak": -11.0,
+        "heldout": 0.97313,
+        "within": 0.98535,
+        "sound": 0.97593,
+        "tts": {
+          "cache": true,
+          "prompt_s": 0.00419,
+          "inference_s": 7.86906,
+          "rawSeconds": 2.96,
+          "peakMiB": 4368.0,
+          "reservedMiB": 4656.0,
+          "nativeHz": 24000,
+          "promptBytes": 24344
+        }
+      },
+      "B": {
+        "seconds": 2.96,
+        "lufs": -23.0,
+        "peak": -9.4,
+        "heldout": 0.97463,
+        "within": 0.98968,
+        "sound": 0.97861,
+        "tts": {
+          "cache": true,
+          "prompt_s": 0.00469,
+          "inference_s": 7.77944,
+          "rawSeconds": 2.96,
+          "peakMiB": 4264.72,
+          "reservedMiB": 4656.0,
+          "nativeHz": 24000,
+          "promptBytes": 16272
+        }
+      }
+    },
+    {
+      "case": 5,
+      "control": {
+        "seconds": 5.05,
+        "lufs": -23.0,
+        "peak": -8.1,
+        "heldout": 0.97796,
+        "within": 0.99119,
+        "sound": 1.0
+      },
+      "A": {
+        "seconds": 3.04,
+        "lufs": -23.1,
+        "peak": -5.8,
+        "heldout": 0.97002,
+        "within": 0.98472,
+        "sound": 0.97621,
+        "tts": {
+          "cache": true,
+          "prompt_s": 0.00474,
+          "inference_s": 8.01406,
+          "rawSeconds": 3.04,
+          "peakMiB": 4369.65,
+          "reservedMiB": 4656.0,
+          "nativeHz": 24000,
+          "promptBytes": 24344
+        }
+      },
+      "B": {
+        "seconds": 4.08,
+        "lufs": -23.1,
+        "peak": -10.5,
+        "heldout": 0.97755,
+        "within": 0.99067,
+        "sound": 0.98114,
+        "tts": {
+          "cache": true,
+          "prompt_s": 0.00762,
+          "inference_s": 10.7037,
+          "rawSeconds": 4.08,
+          "peakMiB": 4287.24,
+          "reservedMiB": 4656.0,
+          "nativeHz": 24000,
+          "promptBytes": 16272
+        }
+      }
+    }
+  ],
+  "pairs": [
+    {
+      "group": "A",
+      "case": 1,
+      "prime_s": 2.9648,
+      "fresh": {
+        "cache": false,
+        "prompt_s": 0.08245,
+        "inference_s": 10.05439,
+        "rawSeconds": 3.6,
+        "peakMiB": 4383.87,
+        "reservedMiB": 4656.0,
+        "nativeHz": 24000,
+        "promptBytes": 24344
+      },
+      "sameFloat32": true
+    },
+    {
+      "group": "B",
+      "case": 1,
+      "prime_s": 0.09003,
+      "fresh": {
+        "cache": false,
+        "prompt_s": 0.06532,
+        "inference_s": 9.26597,
+        "rawSeconds": 3.6,
+        "peakMiB": 4277.34,
+        "reservedMiB": 4656.0,
+        "nativeHz": 24000,
+        "promptBytes": 16272
+      },
+      "sameFloat32": true
+    }
+  ],
+  "queue": [
+    {
+      "wall_s": 138.799,
+      "vram_delta": 4737,
+      "commit_delta": 9496,
+      "work_disk_delta": 22
+    },
+    {
+      "wall_s": 45.185,
+      "vram_delta": 4673,
+      "commit_delta": 9184,
+      "work_disk_delta": 142,
+      "tts": {
+        "cache": true,
+        "prompt_s": 0.00531,
+        "inference_s": 29.44292,
+        "rawSeconds": 9.2,
+        "peakMiB": 4361.52,
+        "reservedMiB": 4658.0,
+        "nativeHz": 24000,
+        "promptBytes": 16272
+      },
+      "master": {
+        "lufs": -23.0,
+        "peak": -9.6,
+        "sample_rate": 48000,
+        "channels": 2,
+        "duration": 10.215,
+        "codec": "pcm_s24le"
+      }
+    }
+  ]
+}

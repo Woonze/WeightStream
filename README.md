@@ -13,6 +13,8 @@
 
 # WeightStream
 
+**[Qwen3-TTS voice conditioning](docs/voice.md)** · Two sample-identical replay pairs, ten matched speech tests and one cross-process run. Includes a private safetensors cache and a CPU audit.
+
 **[One GPU across text, image and video](docs/dispatch.md)** · Queue admission, history-based estimates, eleven local jobs and a CPU audit of the recorded resource samples.
 
 **[Qwen-Image 2.1 measurements on an 8 GiB RTX 4060](docs/qwen-image.md)** · Two matched 40-step comparisons ran 3.63× and 2.57× faster than default WanGP profile 4. The study also covers native preload, failed equality checks and the conditions for reproducing the tests.

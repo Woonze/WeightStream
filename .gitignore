@@ -18,6 +18,11 @@ __pycache__/
 *.gguf
 *.pth
 *.onnx
+*.wsp
+*.wsp.tmp
+*.wav
+*.mp3
+*.dat
 *.png
 *.jpg
 *.jpeg
